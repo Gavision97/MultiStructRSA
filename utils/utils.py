@@ -102,12 +102,12 @@ def safe_regression_metrics(y_true, y_pred):
     return p, s, rmse, r2 
 
 ##############################################################################################################
-# stratified CV (same object used in RSAPred & DeepRSMA)
+# stratified CV (same object used in DeepRSMA etc..)
 class regressor_stratified_cv:
-    def __init__(self,n_splits=10,n_repeats=2,group_count=10,random_state=0,strategy='quantile'):
+    def __init__(self,n_splits=5,n_repeats=2,group_count=10,random_state=42,strategy='quantile'):
         self.group_count=group_count
         self.strategy=strategy
-        self.cvkwargs=dict(n_splits=n_splits,n_repeats=n_repeats,random_state=random_state)  #Added shuffle here
+        self.cvkwargs=dict(n_splits=n_splits,n_repeats=n_repeats,random_state=random_state)  #added shuffle here
         self.cv=RepeatedStratifiedKFold(**self.cvkwargs)
         self.discretizer=KBinsDiscretizer(n_bins=self.group_count,encode='ordinal',strategy=self.strategy)  
             
@@ -120,9 +120,12 @@ class regressor_stratified_cv:
     
 ##############################################################################################################3
 class EarlyStopping:
-    def __init__(self, mode="min", patience=20, warm_up_epochs=30, delta=0.0, verbose=False):
+    '''
+    our custom early stopping object used to train MultiStructRSA framework
+    '''
+    def __init__(self, mode="min", patience=20, warm_up_epochs=50, delta=0.0, verbose=False):
         """
-        mode: "min" for RMSE/loss, "max" for Pearson/AUC
+        mode: "min" for RMSE, "max" for Pearson
         """
         self.mode = mode
         self.patience = patience

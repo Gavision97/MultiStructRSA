@@ -18,25 +18,11 @@ from utils.layers import Dropout as GVPDropout
 
 
 TARGET_RNA_SEQUENCE = "AUUUUUCCUCGAACUUGGCGGAACGCAGAAAAAU" # SLI target nucleotide sequence
-CHEMDIV_EMBEDDINGS_PATH = os.path.join(
-    PROJECT_ROOT, "embeddings", "smiles", "smiles_emb_chemdiv.pkl"
-)
-MODEL_CHECKPOINT_PATH = os.path.join(
-    PROJECT_ROOT,
-    "saved_objects",
-    "trained_scaffold",
-    "case_study_model.pt",
-)
-OUTPUT_PATH = os.path.join(
-    PROJECT_ROOT,
-    "results",
-    "table_results",
-    "case_study",
-    "screening_results.csv",
-)
+CHEMDIV_EMBEDDINGS_PATH = os.path.join(PROJECT_ROOT, "embeddings", "smiles", "smiles_emb_chemdiv.pkl")
+MODEL_CHECKPOINT_PATH = os.path.join(PROJECT_ROOT,"saved_objects", "trained_scaffold", "case_study_model.pt")
+OUTPUT_PATH = os.path.join(PROJECT_ROOT, "results", "table_results", "case_study", "screening_results.csv")
 
-# Exact architecture used by job_settings/job_setting3.sh to train the raw
-# state_dict saved as case_study_model.pt.
+# Exact architecture used to train the rawstate_dict saved as case_study_model.pt.
 MODEL_CONFIG = {
     "option": "full",
     "exclude_modalities": ["morgan", "ernie"],
@@ -51,39 +37,16 @@ MODEL_CONFIG = {
     "token_pool": "mean",
 }
 
-DROPOUT_MODULES = (
-    torch.nn.Dropout
-)
+DROPOUT_MODULES = (torch.nn.Dropout)
 
 
 def load_chemdiv_embeddings():
-    if not os.path.isfile(CHEMDIV_EMBEDDINGS_PATH):
-        raise FileNotFoundError(
-            f"ChemDiv embeddings pickle not found: {CHEMDIV_EMBEDDINGS_PATH}"
-        )
-
     with open(CHEMDIV_EMBEDDINGS_PATH, "rb") as file:
         smiles_embeddings = pickle.load(file)
-
-    if not isinstance(smiles_embeddings, dict):
-        raise TypeError("ChemDiv embeddings pickle must contain a dictionary")
-
-    expected_keys = {"mordred descriptors", "simson", "chemberta"}
-    missing_keys = expected_keys - set(smiles_embeddings)
-    if missing_keys:
-        raise KeyError(
-            "ChemDiv embeddings pickle is missing required keys: "
-            f"{sorted(missing_keys)}"
-        )
-
     return smiles_embeddings
 
 
 def load_model(device):
-    if not os.path.isfile(MODEL_CHECKPOINT_PATH):
-        raise FileNotFoundError(
-            f"Trained scaffold checkpoint not found: {MODEL_CHECKPOINT_PATH}"
-        )
 
     model = choose_model_setting(**MODEL_CONFIG)
     checkpoint = torch.load(MODEL_CHECKPOINT_PATH, map_location="cpu")
@@ -95,18 +58,10 @@ def load_model(device):
     else:
         state_dict = checkpoint
 
-    if not isinstance(state_dict, dict):
-        raise TypeError("Model checkpoint does not contain a valid state_dict")
-
     model.load_state_dict(state_dict, strict=True)
     model = model.to(device)
     model.eval()
-
-    if model.training:
-        raise RuntimeError("MultiStructRSA must be in evaluation mode")
-
     return model
-
 
 def enable_mc_dropout(model):
     """Keep the model in eval mode while enabling its stochastic dropout paths."""
@@ -131,17 +86,6 @@ def enable_mc_dropout(model):
             # the PyTorch default dropout=0, so they remain in evaluation mode.
             module.train()
             enabled_modules.append(name)
-
-    if model.training:
-        raise RuntimeError("The root MultiStructRSA model must remain in evaluation mode")
-    if not enabled_modules:
-        raise RuntimeError("No dropout modules were found for MC Dropout inference")
-    if any(
-        module.training
-        for module in model.modules()
-        if isinstance(module, torch.nn.modules.batchnorm._BatchNorm)
-    ):
-        raise RuntimeError("BatchNorm must remain in evaluation mode during MC Dropout")
 
     return enabled_modules
 
@@ -191,38 +135,15 @@ def run_mc_dropout_inference(model, data_loader, dataset, device, mc_samples):
                 if batch_predictions.requires_grad:
                     raise RuntimeError("MC Dropout predictions must not require gradients")
                 if batch_predictions.numel() != len(smiles):
-                    raise ValueError(
-                        "Prediction count does not match the current ChemDiv batch"
-                    )
+                    raise ValueError("Prediction count does not match the current ChemDiv batch")
 
                 pass_smiles.extend(smiles)
                 pass_predictions.extend(batch_predictions.cpu().tolist())
 
-            if len(pass_predictions) != len(dataset):
-                raise ValueError(
-                    f"MC pass {mc_iteration + 1} returned {len(pass_predictions)} "
-                    f"predictions for {len(dataset)} evaluated ChemDiv molecules"
-                )
-            if pass_smiles != expected_smiles:
-                raise ValueError(
-                    f"SMILES order changed during MC pass {mc_iteration + 1}"
-                )
-
             pass_predictions = np.asarray(pass_predictions, dtype=np.float64)
-            if not np.isfinite(pass_predictions).all():
-                raise ValueError(
-                    f"MC pass {mc_iteration + 1} produced NaN or infinite predictions"
-                )
             prediction_rows.append(pass_predictions)
 
     prediction_matrix = np.stack(prediction_rows, axis=0)
-    expected_shape = (mc_samples, len(dataset))
-    if prediction_matrix.shape != expected_shape:
-        raise ValueError(
-            f"MC prediction matrix has shape {prediction_matrix.shape}; "
-            f"expected {expected_shape}"
-        )
-
     return expected_smiles, prediction_matrix
 
 

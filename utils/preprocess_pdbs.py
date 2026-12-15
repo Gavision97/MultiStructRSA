@@ -6,7 +6,7 @@ from Bio.PDB import MMCIFParser, PDBIO
 
 def cif_to_pdb(af3_dir_path):
     '''
-    Convert AlphaFold3 '#.cif' prediction files to '#.pdb'
+    convert AlphaFold3 '#.cif' prediction files to '#.pdb'
     
     :param af3_dir_path: Path to AlphaFold3 prediction files. Directory structure assumed:
     af3_dir_path/
@@ -43,7 +43,7 @@ def cif_to_pdb(af3_dir_path):
 
 def get_structure_coordinates(path_to_structure):
     """
-    Print: (atom name, nucleotide, X, Y, Z) from a RNA structure (in .cif format)
+    print: (atom name, nucleotide, X, Y, Z) from a RNA structure (in .cif format)
     """
     try:
         io = IoAdapterCore() # mmcif io object
@@ -74,12 +74,16 @@ def get_structure_coordinates(path_to_structure):
         print(f"Failed investigating structure file {path_to_structure}: {e}")
 
 
+# test methods before integration ..
 def main():
     '''
     af3_dir = os.path.join('datasets', 'AlphaFold3 RNA Predicted Structures')
     cif_to_pdb(af3_dir_path=af3_dir)ring for main
     '''
+    '''
     rna_seq_1_model_1_cif_path = os.path.join('datasets', 'AlphaFold3 RNA Predicted Structures','rna_seq_1', 'fold_rna_seq_1_model_0.cif')
     get_structure_coordinates(rna_seq_1_model_1_cif_path)
+    '''
+
 if __name__ == '__main__':
     main()

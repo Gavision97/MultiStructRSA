@@ -64,6 +64,7 @@ python main.py \
   --setting perturbation \
   --model_setting full \
   --model_seed "$MODEL_SEED" \
+  --expected_model_seeds 1 2 3 4 5 \
   --checkpoint_dir "$CHECKPOINT_DIR" \
   --checkpoint_pattern "$CHECKPOINT_PATTERN" \
   --n_perturbations "$N_PERTURBATIONS" \

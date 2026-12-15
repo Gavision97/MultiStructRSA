@@ -1,0 +1,205 @@
+2026-12-13 13:42:31,600 - stratified_cv_1212_exp3 - MultiStructRSA (full version) - TRAIN SETTING=4; VAL SETTING=4; SHUFFLE STRUCT=False RNA AUG=False; MOL AUG=False SEED=1; DATASET SEED=42
+2026-12-13 13:42:31,600 - 
+==================== ALL FAMILIES  ==================== )
+2026-12-13 13:42:31,623 - K folds:5, seed:1, dataset seed:42 batch size:1, max epochs:300, lr:2e-05, weight decay:1e-06, dropout:0.1 num_workers:0, patience:100, warm up epo:0, delta:0, shuffle_struct:False
+2026-12-13 13:42:31,631 - --- Start statified 5-fold cross-validation; pd.DataFrame shape -> (1439, 8), lr=2e-05 ---
+2026-12-13 13:42:31,648 - W/O PADDING -> MolRNACDataset for training setting=4 rna aug=False mol aug=False shuffle_sturct=False - for RNA cross-attention fusion
+2026-12-13 13:42:33,816 - W/O PADDING -> MolRNACDataset for evaluating setting=4 rna aug=False mol aug=False shuffle_sturct=False - for RNA cross-attention fusion
+2026-12-13 13:42:34,601 - 
+Fold number 1/5
+2026-12-13 13:42:34,602 - Train len -> 1151, Test len -> 288
+2026-12-13 13:42:34,602 - MultiStructRSA - full | exclude_modalities=['ernie', 'morgan'] | freeze_grnade=False | smiles_seq_setting=deep, smiles_expert_setting=proj, dropout=0.1, d_model=128, ffn_mult=4, bdcf_blocks=2, node_pool=mean, token_pool=mean
+2026-12-13 13:42:34,753 - BiDirectionalCrossFusion @  hyperparam -> bdcf_blocks:2, d_model:128, n_heads:4, dropout:0.1, ffn_mult:4, a_pool:mean, b_pool:mean
+2026-12-13 13:42:34,772 - Initialized model setting: full, exclude_modalities: ['ernie', 'morgan'], dropout: 0.1, d_model: 128, ffn_mult: 4, bdcf_blocks: 2, node_pool: mean, token_pool: mean
+2026-12-13 13:44:45,213 - NEW BEST @ epoch 1: val loss=2.4221, rmse=2.4221 ppc=0.0949, ssc=0.1533, r2=-2.2086; train loss=2.6805
+2026-12-13 13:46:22,958 - stratified_cv_1212_exp3 - MultiStructRSA (full version) - TRAIN SETTING=4; VAL SETTING=4; SHUFFLE STRUCT=False RNA AUG=False; MOL AUG=False SEED=1; DATASET SEED=42
+2026-12-13 13:46:22,958 - 
+==================== ALL FAMILIES  ==================== )
+2026-12-13 13:46:22,967 - K folds:5, seed:1, dataset seed:42 batch size:1, max epochs:300, lr:2e-05, weight decay:1e-06, dropout:0.1 num_workers:0, patience:100, warm up epo:0, delta:0, shuffle_struct:False
+2026-12-13 13:46:22,967 - --- Start statified 5-fold cross-validation; pd.DataFrame shape -> (1439, 8), lr=2e-05 ---
+2026-12-13 13:46:22,975 - W/O PADDING -> MolRNACDataset for training setting=4 rna aug=False mol aug=False shuffle_sturct=False - for RNA cross-attention fusion
+2026-12-13 13:46:23,818 - W/O PADDING -> MolRNACDataset for evaluating setting=4 rna aug=False mol aug=False shuffle_sturct=False - for RNA cross-attention fusion
+2026-12-13 13:46:24,607 - 
+Fold number 1/5
+2026-12-13 13:46:24,608 - Train len -> 1151, Test len -> 288
+2026-12-13 13:46:24,608 - MultiStructRSA - full | exclude_modalities=['ernie', 'morgan'] | freeze_grnade=False | smiles_seq_setting=deep, smiles_expert_setting=proj, dropout=0.1, d_model=128, ffn_mult=4, bdcf_blocks=2, node_pool=mean, token_pool=mean
+2026-12-13 13:46:24,720 - BiDirectionalCrossFusion @  hyperparam -> bdcf_blocks:2, d_model:128, n_heads:4, dropout:0.1, ffn_mult:4, a_pool:mean, b_pool:mean
+2026-12-13 13:46:24,739 - Initialized model setting: full, exclude_modalities: ['ernie', 'morgan'], dropout: 0.1, d_model: 128, ffn_mult: 4, bdcf_blocks: 2, node_pool: mean, token_pool: mean
+2026-12-13 13:48:33,442 - NEW BEST @ epoch 1: val loss=2.4221, rmse=2.4221 ppc=0.0949, ssc=0.1533, r2=-2.2086; train loss=2.6805
+2026-12-13 13:50:40,857 - NEW BEST @ epoch 2: val loss=1.9279, rmse=1.9279 ppc=0.2452, ssc=0.2453, r2=-1.0327; train loss=1.9347
+2026-12-13 13:52:48,869 - NEW BEST @ epoch 3: val loss=1.6095, rmse=1.6095 ppc=0.4043, ssc=0.3508, r2=-0.4169; train loss=1.5380
+2026-12-13 13:54:55,701 - NEW BEST @ epoch 4: val loss=1.4494, rmse=1.4494 ppc=0.4490, ssc=0.3374, r2=-0.1489; train loss=1.3185
+2026-12-13 13:57:02,132 - NEW BEST @ epoch 5: val loss=1.3144, rmse=1.3144 ppc=0.4466, ssc=0.4479, r2=0.0551; train loss=1.1839
+2026-12-13 13:59:11,116 - NEW BEST @ epoch 6: val loss=1.2291, rmse=1.2291 ppc=0.4662, ssc=0.4855, r2=0.1737; train loss=1.0335
+2026-12-13 14:01:17,306 - NEW BEST @ epoch 7: val loss=1.2038, rmse=1.2038 ppc=0.4729, ssc=0.4494, r2=0.2075; train loss=0.9787
+2026-12-13 14:03:23,856 - NEW BEST @ epoch 8: val loss=1.1799, rmse=1.1799 ppc=0.4892, ssc=0.4939, r2=0.2386; train loss=0.9370
+2026-12-13 14:05:30,448 - NEW BEST @ epoch 9: val loss=1.1389, rmse=1.1389 ppc=0.5414, ssc=0.5542, r2=0.2906; train loss=0.8811
+2026-12-13 14:07:36,919 - NEW BEST @ epoch 10: val loss=1.1278, rmse=1.1278 ppc=0.5575, ssc=0.5773, r2=0.3043; train loss=0.8457
+2026-12-13 14:09:43,276 - NEW BEST @ epoch 11: val loss=1.1003, rmse=1.1003 ppc=0.5828, ssc=0.6445, r2=0.3379; train loss=0.8326
+2026-12-13 14:11:50,379 - NEW BEST @ epoch 12: val loss=1.0797, rmse=1.0797 ppc=0.6099, ssc=0.6498, r2=0.3624; train loss=0.8100
+2026-12-13 14:16:07,098 - NEW BEST @ epoch 14: val loss=1.0485, rmse=1.0485 ppc=0.6417, ssc=0.7041, r2=0.3987; train loss=0.7408
+2026-12-13 14:20:21,046 - NEW BEST @ epoch 16: val loss=1.0121, rmse=1.0121 ppc=0.6646, ssc=0.7137, r2=0.4397; train loss=0.7252
+2026-12-13 14:22:27,500 - NEW BEST @ epoch 17: val loss=0.9928, rmse=0.9928 ppc=0.6817, ssc=0.7367, r2=0.4609; train loss=0.6766
+2026-12-13 14:28:48,221 - NEW BEST @ epoch 20: val loss=0.9807, rmse=0.9807 ppc=0.6983, ssc=0.7473, r2=0.4739; train loss=0.6655
+2026-12-13 14:37:16,262 - NEW BEST @ epoch 24: val loss=0.9150, rmse=0.9150 ppc=0.7365, ssc=0.7690, r2=0.5421; train loss=0.6368
+2026-12-13 15:00:33,225 - NEW BEST @ epoch 35: val loss=0.9143, rmse=0.9143 ppc=0.7497, ssc=0.7766, r2=0.5428; train loss=0.5944
+2026-12-13 15:13:12,198 - NEW BEST @ epoch 41: val loss=0.9138, rmse=0.9138 ppc=0.7436, ssc=0.7742, r2=0.5433; train loss=0.5501
+2026-12-13 15:15:20,205 - NEW BEST @ epoch 42: val loss=0.9125, rmse=0.9125 ppc=0.7502, ssc=0.7792, r2=0.5446; train loss=0.5501
+2026-12-13 15:19:33,438 - NEW BEST @ epoch 44: val loss=0.9026, rmse=0.9026 ppc=0.7510, ssc=0.7830, r2=0.5544; train loss=0.5319
+2026-12-13 15:34:20,734 - NEW BEST @ epoch 51: val loss=0.8931, rmse=0.8931 ppc=0.7599, ssc=0.7733, r2=0.5638; train loss=0.5281
+2026-12-13 15:49:06,290 - NEW BEST @ epoch 58: val loss=0.8712, rmse=0.8712 ppc=0.7709, ssc=0.7955, r2=0.5849; train loss=0.5072
+2026-12-13 16:10:11,854 - NEW BEST @ epoch 68: val loss=0.8595, rmse=0.8595 ppc=0.7769, ssc=0.8060, r2=0.5959; train loss=0.4859
+2026-12-13 19:41:11,324 - [Fold 1/5] Early stopping at epoch 168. Best score (rmse/ppc)=0.8595 @ epoch 68
+2026-12-13 19:41:11,335 - W/O PADDING -> MolRNACDataset for training setting=4 rna aug=False mol aug=False shuffle_sturct=False - for RNA cross-attention fusion
+2026-12-13 19:41:12,965 - W/O PADDING -> MolRNACDataset for evaluating setting=4 rna aug=False mol aug=False shuffle_sturct=False - for RNA cross-attention fusion
+2026-12-13 19:41:13,755 - 
+Fold number 2/5
+2026-12-13 19:41:13,807 - Train len -> 1151, Test len -> 288
+2026-12-13 19:41:13,809 - MultiStructRSA - full | exclude_modalities=['ernie', 'morgan'] | freeze_grnade=False | smiles_seq_setting=deep, smiles_expert_setting=proj, dropout=0.1, d_model=128, ffn_mult=4, bdcf_blocks=2, node_pool=mean, token_pool=mean
+2026-12-13 19:41:13,871 - BiDirectionalCrossFusion @  hyperparam -> bdcf_blocks:2, d_model:128, n_heads:4, dropout:0.1, ffn_mult:4, a_pool:mean, b_pool:mean
+2026-12-13 19:41:13,890 - Initialized model setting: full, exclude_modalities: ['ernie', 'morgan'], dropout: 0.1, d_model: 128, ffn_mult: 4, bdcf_blocks: 2, node_pool: mean, token_pool: mean
+2026-12-13 19:43:21,422 - NEW BEST @ epoch 1: val loss=2.4004, rmse=2.4004 ppc=0.0192, ssc=0.1075, r2=-2.0085; train loss=2.6997
+2026-12-13 19:45:28,450 - NEW BEST @ epoch 2: val loss=1.9024, rmse=1.9024 ppc=0.1909, ssc=0.1245, r2=-0.8896; train loss=1.9344
+2026-12-13 19:47:34,679 - NEW BEST @ epoch 3: val loss=1.5991, rmse=1.5991 ppc=0.3366, ssc=0.2302, r2=-0.3352; train loss=1.5158
+2026-12-13 19:49:41,478 - NEW BEST @ epoch 4: val loss=1.4551, rmse=1.4551 ppc=0.4225, ssc=0.3365, r2=-0.1056; train loss=1.3093
+2026-12-13 19:51:50,212 - NEW BEST @ epoch 5: val loss=1.2840, rmse=1.2840 ppc=0.5091, ssc=0.4217, r2=0.1392; train loss=1.1733
+2026-12-13 19:53:58,111 - NEW BEST @ epoch 6: val loss=1.2174, rmse=1.2174 ppc=0.5217, ssc=0.4800, r2=0.2261; train loss=1.0263
+2026-12-13 19:56:09,272 - NEW BEST @ epoch 7: val loss=1.1783, rmse=1.1783 ppc=0.5287, ssc=0.4841, r2=0.2751; train loss=0.9563
+2026-12-13 20:00:24,208 - NEW BEST @ epoch 9: val loss=1.1341, rmse=1.1341 ppc=0.5791, ssc=0.5927, r2=0.3285; train loss=0.9159
+2026-12-13 20:02:31,287 - NEW BEST @ epoch 10: val loss=1.1060, rmse=1.1060 ppc=0.6035, ssc=0.6172, r2=0.3614; train loss=0.8672
+2026-12-13 20:11:02,053 - NEW BEST @ epoch 14: val loss=1.0001, rmse=1.0001 ppc=0.6934, ssc=0.7284, r2=0.4778; train loss=0.7585
+2026-12-13 20:19:29,343 - NEW BEST @ epoch 18: val loss=0.9774, rmse=0.9774 ppc=0.7117, ssc=0.7427, r2=0.5012; train loss=0.6993
+2026-12-13 20:21:36,865 - NEW BEST @ epoch 19: val loss=0.9395, rmse=0.9395 ppc=0.7405, ssc=0.7714, r2=0.5391; train loss=0.6845
+2026-12-13 20:27:59,993 - NEW BEST @ epoch 22: val loss=0.9272, rmse=0.9272 ppc=0.7429, ssc=0.7571, r2=0.5511; train loss=0.6383
+2026-12-13 20:40:42,156 - NEW BEST @ epoch 28: val loss=0.9024, rmse=0.9024 ppc=0.7625, ssc=0.7858, r2=0.5748; train loss=0.6052
+2026-12-13 20:53:26,937 - NEW BEST @ epoch 34: val loss=0.8953, rmse=0.8953 ppc=0.7811, ssc=0.8096, r2=0.5814; train loss=0.5854
+2026-12-13 20:59:48,294 - NEW BEST @ epoch 37: val loss=0.8674, rmse=0.8674 ppc=0.7879, ssc=0.8200, r2=0.6071; train loss=0.5541
+2026-12-13 21:12:30,090 - NEW BEST @ epoch 43: val loss=0.8492, rmse=0.8492 ppc=0.7927, ssc=0.8092, r2=0.6235; train loss=0.5623
+2026-12-13 21:25:21,459 - NEW BEST @ epoch 49: val loss=0.8473, rmse=0.8473 ppc=0.7954, ssc=0.8202, r2=0.6252; train loss=0.5121
+2026-12-13 21:42:34,031 - NEW BEST @ epoch 57: val loss=0.8388, rmse=0.8388 ppc=0.8009, ssc=0.8149, r2=0.6327; train loss=0.4910
+2026-12-13 21:44:43,873 - NEW BEST @ epoch 58: val loss=0.8083, rmse=0.8083 ppc=0.8144, ssc=0.8303, r2=0.6588; train loss=0.5095
+2026-12-13 23:01:49,358 - NEW BEST @ epoch 93: val loss=0.8014, rmse=0.8014 ppc=0.8263, ssc=0.8236, r2=0.6647; train loss=0.4479
+2026-12-13 23:19:20,358 - NEW BEST @ epoch 101: val loss=0.7767, rmse=0.7767 ppc=0.8313, ssc=0.8359, r2=0.6850; train loss=0.4269
+2026-12-14 02:49:13,626 - [Fold 2/5] Early stopping at epoch 201. Best score (rmse/ppc)=0.7767 @ epoch 101
+2026-12-14 02:49:13,635 - W/O PADDING -> MolRNACDataset for training setting=4 rna aug=False mol aug=False shuffle_sturct=False - for RNA cross-attention fusion
+2026-12-14 02:49:14,565 - W/O PADDING -> MolRNACDataset for evaluating setting=4 rna aug=False mol aug=False shuffle_sturct=False - for RNA cross-attention fusion
+2026-12-14 02:49:15,242 - 
+Fold number 3/5
+2026-12-14 02:49:15,287 - Train len -> 1151, Test len -> 288
+2026-12-14 02:49:15,289 - MultiStructRSA - full | exclude_modalities=['ernie', 'morgan'] | freeze_grnade=False | smiles_seq_setting=deep, smiles_expert_setting=proj, dropout=0.1, d_model=128, ffn_mult=4, bdcf_blocks=2, node_pool=mean, token_pool=mean
+2026-12-14 02:49:15,345 - BiDirectionalCrossFusion @  hyperparam -> bdcf_blocks:2, d_model:128, n_heads:4, dropout:0.1, ffn_mult:4, a_pool:mean, b_pool:mean
+2026-12-14 02:49:15,364 - Initialized model setting: full, exclude_modalities: ['ernie', 'morgan'], dropout: 0.1, d_model: 128, ffn_mult: 4, bdcf_blocks: 2, node_pool: mean, token_pool: mean
+2026-12-14 02:51:20,086 - NEW BEST @ epoch 1: val loss=2.4545, rmse=2.4545 ppc=0.1511, ssc=0.1758, r2=-1.9932; train loss=2.6896
+2026-12-14 02:53:25,442 - NEW BEST @ epoch 2: val loss=1.9636, rmse=1.9636 ppc=0.2505, ssc=0.2470, r2=-0.9156; train loss=1.9191
+2026-12-14 02:55:29,334 - NEW BEST @ epoch 3: val loss=1.6516, rmse=1.6516 ppc=0.3340, ssc=0.3186, r2=-0.3552; train loss=1.5250
+2026-12-14 02:57:33,789 - NEW BEST @ epoch 4: val loss=1.5072, rmse=1.5072 ppc=0.4498, ssc=0.3743, r2=-0.1285; train loss=1.3094
+2026-12-14 02:59:37,609 - NEW BEST @ epoch 5: val loss=1.3318, rmse=1.3318 ppc=0.5545, ssc=0.4923, r2=0.1188; train loss=1.1714
+2026-12-14 03:01:40,653 - NEW BEST @ epoch 6: val loss=1.2406, rmse=1.2406 ppc=0.5670, ssc=0.5582, r2=0.2353; train loss=1.0312
+2026-12-14 03:03:43,238 - NEW BEST @ epoch 7: val loss=1.2119, rmse=1.2119 ppc=0.5641, ssc=0.4636, r2=0.2703; train loss=0.9737
+2026-12-14 03:05:45,978 - NEW BEST @ epoch 8: val loss=1.1514, rmse=1.1514 ppc=0.6229, ssc=0.6216, r2=0.3413; train loss=0.9096
+2026-12-14 03:07:49,204 - NEW BEST @ epoch 9: val loss=1.1128, rmse=1.1128 ppc=0.6340, ssc=0.6720, r2=0.3848; train loss=0.8834
+2026-12-14 03:09:51,833 - NEW BEST @ epoch 10: val loss=1.0978, rmse=1.0978 ppc=0.6639, ssc=0.6796, r2=0.4012; train loss=0.8566
+2026-12-14 03:11:54,599 - NEW BEST @ epoch 11: val loss=1.0441, rmse=1.0441 ppc=0.6878, ssc=0.7221, r2=0.4583; train loss=0.8303
+2026-12-14 03:16:02,247 - NEW BEST @ epoch 13: val loss=0.9963, rmse=0.9963 ppc=0.7171, ssc=0.7457, r2=0.5069; train loss=0.7895
+2026-12-14 03:18:06,646 - NEW BEST @ epoch 14: val loss=0.9654, rmse=0.9654 ppc=0.7420, ssc=0.7808, r2=0.5369; train loss=0.7646
+2026-12-14 03:20:09,391 - NEW BEST @ epoch 15: val loss=0.9233, rmse=0.9233 ppc=0.7624, ssc=0.8037, r2=0.5765; train loss=0.7225
+2026-12-14 03:26:20,713 - NEW BEST @ epoch 18: val loss=0.8945, rmse=0.8945 ppc=0.7831, ssc=0.7858, r2=0.6025; train loss=0.6736
+2026-12-14 03:36:36,542 - NEW BEST @ epoch 23: val loss=0.8593, rmse=0.8593 ppc=0.8010, ssc=0.7832, r2=0.6331; train loss=0.6547
+2026-12-14 03:59:11,714 - NEW BEST @ epoch 34: val loss=0.8527, rmse=0.8527 ppc=0.7993, ssc=0.7906, r2=0.6388; train loss=0.5573
+2026-12-14 04:11:31,814 - NEW BEST @ epoch 40: val loss=0.8489, rmse=0.8489 ppc=0.8056, ssc=0.7955, r2=0.6420; train loss=0.5699
+2026-12-14 04:21:47,277 - NEW BEST @ epoch 45: val loss=0.8482, rmse=0.8482 ppc=0.8049, ssc=0.8034, r2=0.6426; train loss=0.5270
+2026-12-14 04:34:14,882 - NEW BEST @ epoch 51: val loss=0.8307, rmse=0.8307 ppc=0.8135, ssc=0.8036, r2=0.6572; train loss=0.5152
+2026-12-14 05:36:05,551 - NEW BEST @ epoch 81: val loss=0.8288, rmse=0.8288 ppc=0.8121, ssc=0.7966, r2=0.6587; train loss=0.4547
+2026-12-14 07:15:13,724 - NEW BEST @ epoch 129: val loss=0.8204, rmse=0.8204 ppc=0.8263, ssc=0.8038, r2=0.6657; train loss=0.4055
+2026-12-14 10:41:36,687 - [Fold 3/5] Early stopping at epoch 229. Best score (rmse/ppc)=0.8204 @ epoch 129
+2026-12-14 10:41:36,906 - W/O PADDING -> MolRNACDataset for training setting=4 rna aug=False mol aug=False shuffle_sturct=False - for RNA cross-attention fusion
+2026-12-14 10:41:37,598 - W/O PADDING -> MolRNACDataset for evaluating setting=4 rna aug=False mol aug=False shuffle_sturct=False - for RNA cross-attention fusion
+2026-12-14 10:41:38,410 - 
+Fold number 4/5
+2026-12-14 10:41:38,449 - Train len -> 1151, Test len -> 288
+2026-12-14 10:41:38,450 - MultiStructRSA - full | exclude_modalities=['ernie', 'morgan'] | freeze_grnade=False | smiles_seq_setting=deep, smiles_expert_setting=proj, dropout=0.1, d_model=128, ffn_mult=4, bdcf_blocks=2, node_pool=mean, token_pool=mean
+2026-12-14 10:41:38,500 - BiDirectionalCrossFusion @  hyperparam -> bdcf_blocks:2, d_model:128, n_heads:4, dropout:0.1, ffn_mult:4, a_pool:mean, b_pool:mean
+2026-12-14 10:41:38,518 - Initialized model setting: full, exclude_modalities: ['ernie', 'morgan'], dropout: 0.1, d_model: 128, ffn_mult: 4, bdcf_blocks: 2, node_pool: mean, token_pool: mean
+2026-12-14 10:43:42,978 - NEW BEST @ epoch 1: val loss=2.4452, rmse=2.4452 ppc=0.0986, ssc=0.0477, r2=-2.1641; train loss=2.6900
+2026-12-14 10:45:48,035 - NEW BEST @ epoch 2: val loss=1.9395, rmse=1.9395 ppc=0.2418, ssc=0.2119, r2=-0.9908; train loss=1.9196
+2026-12-14 10:47:53,191 - NEW BEST @ epoch 3: val loss=1.6322, rmse=1.6322 ppc=0.4271, ssc=0.3433, r2=-0.4099; train loss=1.5245
+2026-12-14 10:49:57,415 - NEW BEST @ epoch 4: val loss=1.4063, rmse=1.4063 ppc=0.4962, ssc=0.4322, r2=-0.0466; train loss=1.3026
+2026-12-14 10:52:01,880 - NEW BEST @ epoch 5: val loss=1.2670, rmse=1.2670 ppc=0.5532, ssc=0.4763, r2=0.1505; train loss=1.1163
+2026-12-14 10:54:08,779 - NEW BEST @ epoch 6: val loss=1.1985, rmse=1.1985 ppc=0.5394, ssc=0.4654, r2=0.2398; train loss=1.0236
+2026-12-14 10:56:13,720 - NEW BEST @ epoch 7: val loss=1.1542, rmse=1.1542 ppc=0.5795, ssc=0.4951, r2=0.2951; train loss=0.9597
+2026-12-14 10:58:18,881 - NEW BEST @ epoch 8: val loss=1.1529, rmse=1.1529 ppc=0.5688, ssc=0.5080, r2=0.2966; train loss=0.8842
+2026-12-14 11:00:23,878 - NEW BEST @ epoch 9: val loss=1.1247, rmse=1.1247 ppc=0.5812, ssc=0.5652, r2=0.3305; train loss=0.8810
+2026-12-14 11:02:28,189 - NEW BEST @ epoch 10: val loss=1.1061, rmse=1.1061 ppc=0.5992, ssc=0.5876, r2=0.3526; train loss=0.8419
+2026-12-14 11:04:31,927 - NEW BEST @ epoch 11: val loss=1.0880, rmse=1.0880 ppc=0.6125, ssc=0.6294, r2=0.3736; train loss=0.8000
+2026-12-14 11:10:54,363 - NEW BEST @ epoch 14: val loss=1.0668, rmse=1.0668 ppc=0.6334, ssc=0.6337, r2=0.3978; train loss=0.7186
+2026-12-14 11:12:58,085 - NEW BEST @ epoch 15: val loss=1.0263, rmse=1.0263 ppc=0.6683, ssc=0.6900, r2=0.4426; train loss=0.7132
+2026-12-14 11:19:10,068 - NEW BEST @ epoch 18: val loss=1.0086, rmse=1.0086 ppc=0.6869, ssc=0.7031, r2=0.4617; train loss=0.6631
+2026-12-14 11:23:20,761 - NEW BEST @ epoch 20: val loss=0.9794, rmse=0.9794 ppc=0.7042, ssc=0.7214, r2=0.4923; train loss=0.6482
+2026-12-14 11:29:35,806 - NEW BEST @ epoch 23: val loss=0.9698, rmse=0.9698 ppc=0.7115, ssc=0.7137, r2=0.5023; train loss=0.6291
+2026-12-14 11:33:49,553 - NEW BEST @ epoch 25: val loss=0.9675, rmse=0.9675 ppc=0.7150, ssc=0.7153, r2=0.5046; train loss=0.6044
+2026-12-14 11:35:53,757 - NEW BEST @ epoch 26: val loss=0.9668, rmse=0.9668 ppc=0.7223, ssc=0.7208, r2=0.5053; train loss=0.5738
+2026-12-14 11:37:57,739 - NEW BEST @ epoch 27: val loss=0.9636, rmse=0.9636 ppc=0.7150, ssc=0.7176, r2=0.5086; train loss=0.6103
+2026-12-14 11:54:34,445 - NEW BEST @ epoch 35: val loss=0.9493, rmse=0.9493 ppc=0.7261, ssc=0.7323, r2=0.5231; train loss=0.5535
+2026-12-14 12:00:49,225 - NEW BEST @ epoch 38: val loss=0.9406, rmse=0.9406 ppc=0.7350, ssc=0.7417, r2=0.5318; train loss=0.5633
+2026-12-14 12:07:06,483 - NEW BEST @ epoch 41: val loss=0.9280, rmse=0.9280 ppc=0.7395, ssc=0.7447, r2=0.5442; train loss=0.5358
+2026-12-14 12:40:37,834 - NEW BEST @ epoch 57: val loss=0.9236, rmse=0.9236 ppc=0.7490, ssc=0.7503, r2=0.5486; train loss=0.4754
+2026-12-14 12:57:16,204 - NEW BEST @ epoch 65: val loss=0.9213, rmse=0.9213 ppc=0.7530, ssc=0.7661, r2=0.5508; train loss=0.4538
+2026-12-14 13:01:27,029 - NEW BEST @ epoch 67: val loss=0.9135, rmse=0.9135 ppc=0.7558, ssc=0.7649, r2=0.5584; train loss=0.4731
+2026-12-14 13:05:43,372 - NEW BEST @ epoch 69: val loss=0.9006, rmse=0.9006 ppc=0.7611, ssc=0.7660, r2=0.5708; train loss=0.4595
+2026-12-14 13:24:25,866 - NEW BEST @ epoch 78: val loss=0.8826, rmse=0.8826 ppc=0.7751, ssc=0.7742, r2=0.5877; train loss=0.4539
+2026-12-14 16:52:43,423 - [Fold 4/5] Early stopping at epoch 178. Best score (rmse/ppc)=0.8826 @ epoch 78
+2026-12-14 16:52:43,432 - W/O PADDING -> MolRNACDataset for training setting=4 rna aug=False mol aug=False shuffle_sturct=False - for RNA cross-attention fusion
+2026-12-14 16:52:46,040 - W/O PADDING -> MolRNACDataset for evaluating setting=4 rna aug=False mol aug=False shuffle_sturct=False - for RNA cross-attention fusion
+2026-12-14 16:52:46,653 - 
+Fold number 5/5
+2026-12-14 16:52:46,693 - Train len -> 1152, Test len -> 287
+2026-12-14 16:52:46,694 - MultiStructRSA - full | exclude_modalities=['ernie', 'morgan'] | freeze_grnade=False | smiles_seq_setting=deep, smiles_expert_setting=proj, dropout=0.1, d_model=128, ffn_mult=4, bdcf_blocks=2, node_pool=mean, token_pool=mean
+2026-12-14 16:52:46,756 - BiDirectionalCrossFusion @  hyperparam -> bdcf_blocks:2, d_model:128, n_heads:4, dropout:0.1, ffn_mult:4, a_pool:mean, b_pool:mean
+2026-12-14 16:52:46,774 - Initialized model setting: full, exclude_modalities: ['ernie', 'morgan'], dropout: 0.1, d_model: 128, ffn_mult: 4, bdcf_blocks: 2, node_pool: mean, token_pool: mean
+2026-12-14 16:54:50,499 - NEW BEST @ epoch 1: val loss=2.5396, rmse=2.5396 ppc=-0.1465, ssc=-0.1043, r2=-2.0787; train loss=2.6754
+2026-12-14 16:56:54,600 - NEW BEST @ epoch 2: val loss=2.0378, rmse=2.0378 ppc=0.2640, ssc=0.2045, r2=-0.9823; train loss=1.9146
+2026-12-14 16:58:59,141 - NEW BEST @ epoch 3: val loss=1.7275, rmse=1.7275 ppc=0.4299, ssc=0.3205, r2=-0.4246; train loss=1.5229
+2026-12-14 17:01:02,370 - NEW BEST @ epoch 4: val loss=1.5330, rmse=1.5330 ppc=0.4901, ssc=0.3876, r2=-0.1219; train loss=1.2752
+2026-12-14 17:03:05,766 - NEW BEST @ epoch 5: val loss=1.3761, rmse=1.3761 ppc=0.4848, ssc=0.4653, r2=0.0961; train loss=1.1330
+2026-12-14 17:05:08,942 - NEW BEST @ epoch 6: val loss=1.3040, rmse=1.3040 ppc=0.5062, ssc=0.6145, r2=0.1883; train loss=1.0055
+2026-12-14 17:07:12,305 - NEW BEST @ epoch 7: val loss=1.2543, rmse=1.2543 ppc=0.5542, ssc=0.5389, r2=0.2490; train loss=0.9703
+2026-12-14 17:09:15,499 - NEW BEST @ epoch 8: val loss=1.2144, rmse=1.2144 ppc=0.5640, ssc=0.5067, r2=0.2960; train loss=0.9222
+2026-12-14 17:11:18,649 - NEW BEST @ epoch 9: val loss=1.2062, rmse=1.2062 ppc=0.5688, ssc=0.5726, r2=0.3055; train loss=0.9082
+2026-12-14 17:13:21,803 - NEW BEST @ epoch 10: val loss=1.1683, rmse=1.1683 ppc=0.6013, ssc=0.6215, r2=0.3484; train loss=0.8645
+2026-12-14 17:15:25,129 - NEW BEST @ epoch 11: val loss=1.1469, rmse=1.1469 ppc=0.6198, ssc=0.7080, r2=0.3721; train loss=0.8306
+2026-12-14 17:17:28,560 - NEW BEST @ epoch 12: val loss=1.1253, rmse=1.1253 ppc=0.6386, ssc=0.7023, r2=0.3955; train loss=0.8092
+2026-12-14 17:19:31,932 - NEW BEST @ epoch 13: val loss=1.0810, rmse=1.0810 ppc=0.6771, ssc=0.7410, r2=0.4421; train loss=0.7875
+2026-12-14 17:21:35,147 - NEW BEST @ epoch 14: val loss=1.0740, rmse=1.0740 ppc=0.6825, ssc=0.7488, r2=0.4494; train loss=0.7449
+2026-12-14 17:23:38,630 - NEW BEST @ epoch 15: val loss=1.0491, rmse=1.0491 ppc=0.7027, ssc=0.7450, r2=0.4746; train loss=0.7392
+2026-12-14 17:27:45,086 - NEW BEST @ epoch 17: val loss=1.0479, rmse=1.0479 ppc=0.7042, ssc=0.7532, r2=0.4758; train loss=0.7077
+2026-12-14 17:29:55,256 - NEW BEST @ epoch 18: val loss=1.0246, rmse=1.0246 ppc=0.7078, ssc=0.7672, r2=0.4988; train loss=0.6944
+2026-12-14 17:31:59,288 - NEW BEST @ epoch 19: val loss=0.9967, rmse=0.9967 ppc=0.7260, ssc=0.7859, r2=0.5258; train loss=0.6843
+2026-12-14 17:38:09,779 - NEW BEST @ epoch 22: val loss=0.9828, rmse=0.9828 ppc=0.7370, ssc=0.7796, r2=0.5390; train loss=0.6193
+2026-12-14 17:42:17,603 - NEW BEST @ epoch 24: val loss=0.9647, rmse=0.9647 ppc=0.7482, ssc=0.7983, r2=0.5557; train loss=0.6277
+2026-12-14 18:09:04,061 - NEW BEST @ epoch 37: val loss=0.9626, rmse=0.9626 ppc=0.7553, ssc=0.7811, r2=0.5577; train loss=0.5616
+2026-12-14 18:11:07,448 - NEW BEST @ epoch 38: val loss=0.9225, rmse=0.9225 ppc=0.7718, ssc=0.8036, r2=0.5938; train loss=0.5656
+2026-12-14 18:46:13,701 - NEW BEST @ epoch 55: val loss=0.9095, rmse=0.9095 ppc=0.7791, ssc=0.8025, r2=0.6051; train loss=0.5076
+2026-12-14 18:48:17,466 - NEW BEST @ epoch 56: val loss=0.9053, rmse=0.9053 ppc=0.7824, ssc=0.8136, r2=0.6088; train loss=0.5024
+2026-12-14 19:05:00,635 - NEW BEST @ epoch 64: val loss=0.9046, rmse=0.9046 ppc=0.7885, ssc=0.8150, r2=0.6093; train loss=0.4804
+2026-12-14 19:32:07,089 - NEW BEST @ epoch 77: val loss=0.9043, rmse=0.9043 ppc=0.7814, ssc=0.8174, r2=0.6097; train loss=0.4522
+2026-12-14 19:52:40,663 - NEW BEST @ epoch 87: val loss=0.8940, rmse=0.8940 ppc=0.7867, ssc=0.8234, r2=0.6185; train loss=0.4567
+2026-12-14 20:33:51,600 - NEW BEST @ epoch 107: val loss=0.8824, rmse=0.8824 ppc=0.7942, ssc=0.8260, r2=0.6283; train loss=0.4160
+2026-12-15 00:02:54,002 - [Fold 5/5] Early stopping at epoch 207. Best score (rmse/ppc)=0.8824 @ epoch 107
+2026-12-15 00:02:54,003 - p: 0.8007520437240601
+2026-12-15 00:02:54,003 - s: 0.8091934068934993
+2026-12-15 00:02:54,003 - rmse: 0.8443375825881958
+2026-12-15 00:02:54,003 - r2: 0.6325144410133362
+2026-12-15 00:02:54,003 - 
+Stratified k-fold cross validation:
+2026-12-15 00:02:54,003 - p_mean: 0.80075
+2026-12-15 00:02:54,003 - p_std: 0.02389
+2026-12-15 00:02:54,003 - s_mean: 0.80919
+2026-12-15 00:02:54,003 - s_std: 0.02127
+2026-12-15 00:02:54,003 - rmse_mean: 0.84434
+2026-12-15 00:02:54,003 - rmse_std: 0.04074
+2026-12-15 00:02:54,003 - r2_mean: 0.63251
+2026-12-15 00:02:54,003 - r2_std: 0.03799
+2026-12-15 00:02:54,003 - per_fold: {'p': [0.77689916, 0.8313032, 0.82626534, 0.77512795, 0.7941647], 's': [0.8060360680224548, 0.8359432638813411, 0.8037774860367513, 0.7741975840909049, 0.8260126324360447], 'rmse': [0.85953337, 0.7767234, 0.8203503, 0.88264203, 0.88243884], 'r2': [0.5959280729293823, 0.6849934458732605, 0.665652871131897, 0.5877162218093872, 0.6282815933227539]}
+2026-12-15 00:02:54,061 - RNA family: all_families_concat, n_samples: 1439, rmse_mean: 0.84434, p_mean: 0.80075, s_mean: 0.80919, r2_mean: 0.63251
+2026-12-15 00:02:54,087 - 
+Saved/updated summary to: results/table_results/cv_all_1212.csv

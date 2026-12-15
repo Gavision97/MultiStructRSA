@@ -5,15 +5,14 @@ warnings.filterwarnings("ignore", category=FutureWarning)
 
 import pandas as pd
 from pathlib import Path
+from copy import copy
 import os
 import pickle
 import json
 
 from evaluate.cv_eval import cv_eval
 from evaluate.cold_eval import preform_cold_blind_eval
-from evaluate.train_cold import train_cold_models
 from evaluate.train_scaffold import train_scaffold_model
-from evaluate.external_eval_pdbbind_ import perform_pdbbind_external_eval
 from evaluate.eval_case_study import evaluate_case_study
 from utils.generate_smiles_features import generate_smiles_features
 from utils.parser import get_args
@@ -26,7 +25,7 @@ ALL_SF_DATASET_PATH = os.path.join("datasets", "RSIM", "All_sf_dataset_v1.csv")
 
 def preform_cold_blind_eval_(exp_name='exp', res_file_name="cold_eval", cold_type="cold_rna",
                            model_setting="full", train_setting=4, val_setting=4,
-                           rna_aug=False, mol_aug=False, patience=20, warm_up_epochs=10, delta=1e-5, lr=5e-5, wd=1e-5, dropout=0.1, exclude_modalities=None, freeze_grnade=False, smiles_seq_setting='deep', smiles_expert_setting='proj',
+                           patience=20, warm_up_epochs=10, delta=1e-5, lr=5e-5, wd=1e-5, dropout=0.1, exclude_modalities=None, freeze_grnade=False, smiles_seq_setting='deep', smiles_expert_setting='proj',
                             batch_size=1, num_workers=8, is_plot=False,
                             is_seq_emb=False, d_model=128, ffn_mult=4, bdcf_blocks=1, node_pool='attn', token_pool='mean', plot_name="loss_curve",
                            device="cuda", seed=1, save_model=False):
@@ -64,7 +63,7 @@ def preform_cold_blind_eval_(exp_name='exp', res_file_name="cold_eval", cold_typ
         Results are appended to the specified CSV file.
     """
     res = preform_cold_blind_eval(cold_type=cold_type, model_setting=model_setting, train_setting=train_setting, val_setting=val_setting,
-                                rna_aug=rna_aug, mol_aug=mol_aug, patience=patience, warm_up_epochs=warm_up_epochs, delta=delta,
+                                patience=patience, warm_up_epochs=warm_up_epochs, delta=delta,
                                 lr=lr, wd=wd, dropout=dropout, exclude_modalities=exclude_modalities, freeze_grnade=freeze_grnade, smiles_seq_setting=smiles_seq_setting, smiles_expert_setting=smiles_expert_setting, batch_size=batch_size, is_plot=is_plot,
                                 is_seq_emb=is_seq_emb, d_model=d_model, ffn_mult=ffn_mult, bdcf_blocks=bdcf_blocks, node_pool=node_pool, token_pool=token_pool,
                                 plot_name=plot_name, device=device, seed=seed, save_model=save_model)
@@ -95,8 +94,8 @@ def preform_cold_blind_eval_(exp_name='exp', res_file_name="cold_eval", cold_typ
 
     logging.info(f"\nSaved/updated summary to: {summary_path}")
 
-def preform_k_fold_cv_all(exp_name = 'exp', res_file_name="cv10_all_results", model_setting = "full", train_setting=4, val_setting=4, shuffle_struct=False, 
-                          rna_aug=False, mol_aug=False, patience=20, warm_up_epochs=10, delta=1e-5,  lr=5e-5, wd=1e-5, dropout=0.1, exclude_modalities=None, freeze_grnade=False, smiles_seq_setting='deep', smiles_expert_setting='proj', batch_size=1, num_workers=8, is_plot=False, 
+def preform_k_fold_cv_all(exp_name = 'exp', res_file_name="cv10_all_results", model_setting = "full", train_setting=4, val_setting=4,
+                          patience=20, warm_up_epochs=10, delta=1e-5,  lr=5e-5, wd=1e-5, dropout=0.1, exclude_modalities=None, freeze_grnade=False, smiles_seq_setting='deep', smiles_expert_setting='proj', batch_size=1, num_workers=8, is_plot=False,
                           is_seq_emb=False, d_model=128, ffn_mult=4, bdcf_blocks=1, node_pool='attn', token_pool='mean', n=10, plot_name='loss_plot', device="cuda", seed=1, dataset_seed=2, save_predictions=False, save_model=False):
     """
     Run k-fold cross-validation on the full dataset (all RNA families combined) and save a summary of the results.
@@ -141,8 +140,8 @@ def preform_k_fold_cv_all(exp_name = 'exp', res_file_name="cv10_all_results", mo
     logging.info(f"\n==================== ALL FAMILIES  ==================== )")
 
     all_df = pd.read_csv(ALL_SF_DATASET_PATH, sep="\t")
-    res = cv_eval(dataset=all_df, model_setting=model_setting,train_setting=train_setting, val_setting=val_setting, shuffle_struct=shuffle_struct,
-                  rna_aug=rna_aug, mol_aug=mol_aug, patience=patience, warm_up_epochs=warm_up_epochs, delta=delta, lr=lr, wd=wd, dropout=dropout, exclude_modalities=exclude_modalities, freeze_grnade=freeze_grnade, smiles_seq_setting=smiles_seq_setting, smiles_expert_setting=smiles_expert_setting, batch_size=batch_size, num_workers=num_workers, is_plot=is_plot,
+    res = cv_eval(dataset=all_df, model_setting=model_setting,train_setting=train_setting, val_setting=val_setting,
+                  patience=patience, warm_up_epochs=warm_up_epochs, delta=delta, lr=lr, wd=wd, dropout=dropout, exclude_modalities=exclude_modalities, freeze_grnade=freeze_grnade, smiles_seq_setting=smiles_seq_setting, smiles_expert_setting=smiles_expert_setting, batch_size=batch_size, num_workers=num_workers, is_plot=is_plot,
                   is_seq_emb=is_seq_emb, d_model=d_model, ffn_mult=ffn_mult, bdcf_blocks=bdcf_blocks, node_pool=node_pool, token_pool=token_pool, n=n, plot_name=plot_name, device=device, seed=seed, dataset_seed=dataset_seed,
                   save_predictions=save_predictions, res_file_name=res_file_name, save_model=save_model)
 
@@ -178,9 +177,6 @@ def preform_k_fold_cv_all_rna_fam(
     model_setting="full",
     train_setting=4,
     val_setting=4,
-    shuffle_struct=False,
-    rna_aug=False,
-    mol_aug=False,
     patience=20,
     warm_up_epochs=10,
     delta=1e-5,
@@ -240,9 +236,6 @@ def preform_k_fold_cv_all_rna_fam(
             model_setting=model_setting,
             train_setting=train_setting,
             val_setting=val_setting,
-            shuffle_struct=shuffle_struct,
-            rna_aug=rna_aug,
-            mol_aug=mol_aug,
             patience=patience,
             warm_up_epochs=warm_up_epochs,
             delta=delta,
@@ -324,21 +317,6 @@ def preform_k_fold_cv_all_rna_fam(
     logger.info(f"\nSaved/updated summary to: {summary_path}")
 #############################################################################3
 
-def preform_pdbbind_external_eval_(
-    exp_id,
-    date,
-    model_save_dir=None,
-    num_workers=0,
-    device="cuda",
-):
-    return perform_pdbbind_external_eval(
-        exp_id=exp_id,
-        date=date,
-        model_save_dir=model_save_dir,
-        num_workers=num_workers,
-        device=device,
-    )
-
 
 ##########################################################################33
 def preprocess_and_save_smiles_features():
@@ -369,6 +347,8 @@ def preprocess_smiles_emb(smiles_path, save_name="smiles_embeddings", features=[
     FileNotFoundError
         If the provided smiles_path does not exist.
     """
+    if smiles_path is None:
+        raise ValueError("--smiles_path is required for --setting smi_emb_gen")
     smiles_path = Path(smiles_path)
 
     if not smiles_path.exists():
@@ -383,7 +363,66 @@ def preprocess_smiles_emb(smiles_path, save_name="smiles_embeddings", features=[
 def perform_perturbation_analysis(args):
     """Prepare perturbation inputs and run the perturbation evaluator."""
     import torch
-    from evaluate.perturbation_analysis import perturbation_analysis
+    from evaluate.perturbation_analysis import (
+        aggregate_multiseed_results,
+        perturbation_analysis,
+    )
+
+    if args.model_seeds is not None:
+        if args.model_seed is not None:
+            raise ValueError("Use either --model_seed or --model_seeds, not both")
+        if args.expected_model_seeds is not None:
+            raise ValueError(
+                "--expected_model_seeds is only for independently launched jobs"
+            )
+        if args.perturbation_cold_type is not None:
+            raise ValueError(
+                "--model_seeds currently supports stratified CV checkpoints only"
+            )
+        if args.folds is not None:
+            raise ValueError(
+                "--model_seeds runs every fold; omit --folds"
+            )
+
+        model_seeds = [int(seed) for seed in args.model_seeds]
+        if len(model_seeds) != len(set(model_seeds)):
+            raise ValueError("--model_seeds must contain unique values")
+        output_root = args.output_dir or os.path.join(
+            "results", "table_results", "perturbation_analysis_permutation"
+        )
+        summaries = []
+        for model_seed in model_seeds:
+            seed_args = copy(args)
+            seed_args.model_seeds = None
+            seed_args.expected_model_seeds = model_seeds
+            seed_args.model_seed = model_seed
+            seed_args.output_dir = os.path.join(
+                output_root, f"seed_{model_seed}"
+            )
+            if args.checkpoint_dir is None:
+                seed_args.checkpoint_dir = os.path.join(
+                    "saved_objects", "cv", f"full_seed{model_seed}"
+                )
+            elif "{model_seed}" in args.checkpoint_dir:
+                seed_args.checkpoint_dir = args.checkpoint_dir.format(
+                    model_seed=model_seed
+                )
+            elif len(model_seeds) > 1:
+                raise ValueError(
+                    "A multi-seed --checkpoint_dir must contain "
+                    "'{model_seed}'"
+                )
+            if args.checkpoint_pattern == "model_fold{fold}.pt" and (
+                    model_seed != 1):
+                seed_args.checkpoint_pattern = (
+                    f"model_seed_{model_seed}_fold{{fold}}.pt"
+                )
+            summaries.append(perform_perturbation_analysis(seed_args))
+
+        aggregate_multiseed_results(
+            output_root, model_seeds, n_folds=args.k_fold
+        )
+        return summaries
 
     if args.device == "cuda" and not torch.cuda.is_available():
         raise RuntimeError("CUDA was requested but is not available")
@@ -462,6 +501,7 @@ def perform_perturbation_analysis(args):
         "checkpoint_dir": args.checkpoint_dir,
         "checkpoint_pattern": args.checkpoint_pattern,
         "model_seed": args.model_seed,
+        "expected_model_seeds": args.expected_model_seeds,
         "output_dir": output_dir,
         "model_setting": args.model_setting,
         "n_perturbations": args.n_perturbations,
@@ -506,6 +546,7 @@ def perform_perturbation_analysis(args):
         checkpoint_dir=args.checkpoint_dir,
         checkpoint_pattern=args.checkpoint_pattern,
         model_seed=args.model_seed,
+        expected_model_seeds=args.expected_model_seeds,
     )
 
 
@@ -519,8 +560,6 @@ def main():
     log_msg = args.log_msg
     res_file_name = args.res_file_name
     exp_name = args.exp_name
-    exp_id = args.exp_id
-    date = args.date
     log_file_name = args.log_file_name
     setting = args.setting
 
@@ -541,11 +580,6 @@ def main():
     is_seq_emb = True if args.is_seq_emb == "True" else False
     train_setting = args.train_setting
     val_setting = args.val_setting
-    shuffle_struct = True if args.shuffle_struct == "True" else False # for ablation study
-    rna_aug = True if args.rna_aug == "True" else False
-    mol_aug = True if args.mol_aug == "True" else False
-    
-
     dataset_kwards = {'is_seq_emb':is_seq_emb, 'train_setting':train_setting}
     model_setting = args.model_setting
     
@@ -575,7 +609,6 @@ def main():
     num_workers = args.num_workers
     mc_samples = args.mc_samples
     max_epochs = args.max_epochs
-    model_save_dir = args.model_save_dir
     device = args.device
     seed = args.seed # controls model initialization, dataloader shuffle, etc.
     dataset_seed = args.dataset_seed # controls cross-validation fold creation (for statified K-fold CV)
@@ -610,9 +643,6 @@ def main():
                 model_setting = model_setting,
                 train_setting=train_setting,
                 val_setting=val_setting,
-                shuffle_struct=shuffle_struct,
-                rna_aug=rna_aug,
-                mol_aug=mol_aug,
                 patience=patience,
                 warm_up_epochs=warm_up_epochs,
                 delta=delta,
@@ -647,9 +677,6 @@ def main():
                 model_setting = model_setting,
                 train_setting=train_setting,
                 val_setting=val_setting,
-                shuffle_struct=shuffle_struct,
-                rna_aug=rna_aug,
-                mol_aug=mol_aug,
                 patience=patience,
                 warm_up_epochs=warm_up_epochs,
                 delta=delta,
@@ -687,8 +714,6 @@ def main():
                                model_setting=model_setting,
                                train_setting=train_setting,
                                val_setting=val_setting,
-                               rna_aug=rna_aug,
-                               mol_aug=mol_aug,
                                patience=patience,
                                warm_up_epochs=warm_up_epochs,
                                delta=delta,
@@ -712,46 +737,10 @@ def main():
                                device=device,
                                seed=seed,
                                save_model=save_model)
-    elif setting == "train_cold":
-        train_cold_models(exp_name=exp_name,
-                          exp_id=exp_id,
-                          date=date,
-                          cold_type=cold_type,
-                          model_setting=model_setting,
-                          train_setting=train_setting,
-                          val_setting=val_setting,
-                          rna_aug=rna_aug,
-                          mol_aug=mol_aug,
-                          patience=patience,
-                          warm_up_epochs=warm_up_epochs,
-                          delta=delta,
-                          lr=lr,
-                          wd=wd,
-                          dropout=dropout,
-                          exclude_modalities=exclude_modalities,
-                          freeze_grnade=freeze_grnade,
-                          smiles_seq_setting=smiles_seq_setting,
-                          smiles_expert_setting=smiles_expert_setting,
-                          batch_size=batch_size,
-                          num_workers=num_workers,
-                          is_plot=is_plot,
-                          is_seq_emb=is_seq_emb,
-                          d_model=d_model,
-                          ffn_mult=ffn_mult,
-                          bdcf_blocks=bdcf_blocks,
-                          node_pool=node_pool,
-                          token_pool=token_pool,
-                          max_epochs=max_epochs,
-                          plot_name=plot_name,
-                          model_save_dir=model_save_dir,
-                          device=device,
-                          seed=seed)
     elif setting == "train_scaffold":
         train_scaffold_model(model_setting=model_setting,
                              train_setting=train_setting,
                              val_setting=val_setting,
-                             rna_aug=rna_aug,
-                             mol_aug=mol_aug,
                              patience=patience,
                              warm_up_epochs=warm_up_epochs,
                              delta=delta,
@@ -774,12 +763,6 @@ def main():
                              device=device,
                              seed=seed,
                              dataset_seed=dataset_seed)
-    elif setting == "external":
-        preform_pdbbind_external_eval_(exp_id=exp_id,
-                                       date=date,
-                                       model_save_dir=model_save_dir,
-                                       num_workers=num_workers,
-                                       device=device)
 
     elif setting == "screen":
         evaluate_case_study(mc_samples=mc_samples,

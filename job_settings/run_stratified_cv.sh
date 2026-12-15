@@ -46,8 +46,6 @@ python main.py \
   --exclude_modalities morgan ernie \
   --train_setting 4 \
   --val_setting 4 \
-  --rna_aug False \
-  --mol_aug True \
   --is_seq_emb False \
   --lr 2e-5 \
   --wd 1e-6 \

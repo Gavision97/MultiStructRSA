@@ -22,8 +22,6 @@ EXCLUDE_MODALITIES=("morgan" "ernie")
 
 TRAIN_SETTING=4
 VAL_SETTING=4
-MOL_AUG="False"
-RNA_AUG="False"
 IS_SEQ_EMB="False"
 
 RES_FILE_NAME="cv_all_${DATE}"
@@ -56,7 +54,7 @@ DEVICE="cuda"
 SEED=1
 DATASET_SEED=2
 
-LOG_MSG="stratified_cv_${DATE}_exp${EXP_ID} - MultiStructRSA (${MODEL_SETTING}) - exclude_modalities=morgan ernie; TRAIN_SETTING=${TRAIN_SETTING}; VAL_SETTING=${VAL_SETTING}; RNA_AUG=${RNA_AUG}; MOL_AUG=${MOL_AUG}; SEED=${SEED}; DATASET_SEED=${DATASET_SEED}"
+LOG_MSG="stratified_cv_${DATE}_exp${EXP_ID} - MultiStructRSA (${MODEL_SETTING}) - exclude_modalities=morgan ernie; TRAIN_SETTING=${TRAIN_SETTING}; VAL_SETTING=${VAL_SETTING}; SEED=${SEED}; DATASET_SEED=${DATASET_SEED}"
 
 if ! grep -Eq '^MAX_EPOCHS[[:space:]]*=[[:space:]]*1000([[:space:]]*#.*)?$' evaluate/cv_eval.py; then
   echo "Refusing to run: evaluate/cv_eval.py must use MAX_EPOCHS = 1000 for the April reproduction." >&2
@@ -85,8 +83,6 @@ python main.py \
   --exclude_modalities "${EXCLUDE_MODALITIES[@]}" \
   --train_setting "$TRAIN_SETTING" \
   --val_setting "$VAL_SETTING" \
-  --rna_aug "$RNA_AUG" \
-  --mol_aug "$MOL_AUG" \
   --is_seq_emb "$IS_SEQ_EMB" \
   --res_file_name "$RES_FILE_NAME" \
   --plot_name "$PLOT_NAME" \

@@ -4,11 +4,9 @@
  ########################################################################################
 
 import functools
-
 import torch
-import torch.nn.functional as F
-import torch_geometric
 from torch import nn
+import torch.nn.functional as F
 from torch_geometric.nn import MessagePassing
 from torch_scatter import scatter_add
 

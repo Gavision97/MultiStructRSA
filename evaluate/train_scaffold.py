@@ -27,25 +27,17 @@ VALIDATION_FRACTION = 0.15
 DATA_COLUMNS = ["SMILES", "Target_RNA_sequence", "Molecule_name", "pKd"]
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RSIM_DATASET_PATH = os.path.join(
-    PROJECT_ROOT, "datasets", "RSIM", "All_sf_dataset_v1.csv"
-)
-MODEL_SAVE_DIR = os.path.join(
-    PROJECT_ROOT, "saved_objects", "trained_scaffold"
-)
+RSIM_DATASET_PATH = os.path.join(PROJECT_ROOT, "datasets", "RSIM", "All_sf_dataset_v1.csv")
+MODEL_SAVE_DIR = os.path.join(PROJECT_ROOT, "saved_objects", "trained_scaffold")
 MODEL_SAVE_PATH = os.path.join(MODEL_SAVE_DIR, "case_study_model.pt")
-STATS_SAVE_PATH = os.path.join(
-    MODEL_SAVE_DIR, "case_study_training_stats.csv"
-)
+STATS_SAVE_PATH = os.path.join(MODEL_SAVE_DIR, "case_study_training_stats.csv")
 
 
 def get_bemis_murcko_scaffold(smiles):
     mol = Chem.MolFromSmiles(smiles)
     if mol is None:
         return None
-    return MurckoScaffold.MurckoScaffoldSmiles(
-        mol=mol, includeChirality=False
-    )
+    return MurckoScaffold.MurckoScaffoldSmiles(mol=mol, includeChirality=False)
 
 
 def create_scaffold_split(dataset, validation_fraction=VALIDATION_FRACTION, seed=2):
@@ -67,13 +59,6 @@ def create_scaffold_split(dataset, validation_fraction=VALIDATION_FRACTION, seed
             invalid_smiles_indices.append(index)
             scaffold = "__RDKIT_UNPARSABLE_SMILES__"
         scaffold_groups.setdefault(scaffold, []).append(index)
-
-    if invalid_smiles_indices:
-        logger.warning(
-            "RDKit could not parse %d R-SIM rows; keeping them together in "
-            "one scaffold group",
-            len(invalid_smiles_indices),
-        )
 
     scaffold_keys = sorted(scaffold_groups)
     random.Random(seed).shuffle(scaffold_keys)
@@ -130,8 +115,6 @@ def train_scaffold_model(
     model_setting="full",
     train_setting=4,
     val_setting=4,
-    rna_aug=False,
-    mol_aug=False,
     patience=20,
     warm_up_epochs=10,
     delta=1e-5,
@@ -203,16 +186,12 @@ def train_scaffold_model(
     train_ds = MolRNADataset(
         train_df,
         setting=train_setting,
-        rna_aug=rna_aug,
-        mol_aug=mol_aug,
         task="training",
         is_seq_emb=is_seq_emb,
     )
     val_ds = MolRNADataset(
         val_df,
         setting=val_setting,
-        rna_aug=False,
-        mol_aug=False,
         task="validation",
         is_seq_emb=is_seq_emb,
     )

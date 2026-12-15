@@ -1,0 +1,30 @@
+name: multistructrsa
+
+channels:
+  - conda-forge
+
+dependencies:
+  - python=3.11.9
+  - pip=24.0
+  - h5py=3.11.0
+  - pip:
+      # Match the CUDA 12.1 PyTorch/PyG stack used for the experiments.
+      - --find-links https://data.pyg.org/whl/torch-2.3.0+cu121.html
+      - torch==2.3.1
+      - torch-geometric==2.7.0
+      - torch-scatter==2.1.2+pt23cu121
+
+      # Data handling, evaluation, and plotting.
+      - numpy==1.26.4
+      - pandas==2.2.2
+      - scipy==1.16.3
+      - scikit-learn==1.5.0
+      - matplotlib==3.10.0
+
+      # Molecular and pretrained-model feature generation.
+      - rdkit==2023.9.6
+      - mordred==1.2.0
+      - transformers==4.44.0
+      - tokenizers==0.19.1
+      - x-transformers==1.31.6
+      - huggingface-hub==0.36.0

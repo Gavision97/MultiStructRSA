@@ -25,6 +25,8 @@ from transformers import RobertaTokenizer, RobertaModel
 # project utils
 from utils.tools import clean, scale_nonzero
 
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 # SimSon config (without sys.path)
 SIMSON_PT_WEIGHTS = "/home/gavrilev/Thesis/src/saved_objects/simson_pretrained_best_model.pth"
 SIMSON_TOKENIZER_PATH = "/home/gavrilev/Thesis/src/saved_objects/pubchem_part_tokenizer.json"

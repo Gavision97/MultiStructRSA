@@ -18,7 +18,6 @@ import pandas as pd
 import numpy as np
 
 import pickle
-import random
 import torch
 
 from utils.tools import scale_nonzero
@@ -27,18 +26,13 @@ RNA_EMB_PATH = "embeddings/rna/rna_embeddings.h5"
 SMILES_EMB_PATH = "embeddings/smiles/smiles_embeddings.pkl"
 ERNIE_RNA_EMB_PATH = "embeddings/rna/ernie_rna_full_emb.parquet"
 SEQ_TO_G_PATH = "saved_objects/seq_to_g4.pt"  # k=3 if len(seq) > 1000, k=8 if len(seq) < 1000 and len(seq) > 100, else k=32
-# SEQ_TO_G_PATH = "saved_objects/seq_to_g3.pt" # k=3 if len(seq) > 1000, else k=32
 
 
 # k = 32
-SEQ_TO_G_PATH_1 = "saved_objects/seq_to_g1.pt" # no aug & no multi-conformer - just 'model_0'
-SEQ_TO_G_PATH_2 = "saved_objects/seq_to_g2.pt" # multi-conformer @ conf = 5
-SEQ_TO_G_PATH_3 = "saved_objects/seq_to_g3.pt" # data-augmentation; rna -> |list|=5 conformations
+SEQ_TO_G_PATH_1 = "saved_objects/seq_to_g1.pt" # single structure, k = 32
 
 # k=3 if len(seq) > 1000, k=8 if len(seq) < 1000 and len(seq) > 100, else k=32
-SEQ_TO_G_PATH_4 = "saved_objects/seq_to_g4.pt" # no aug & no multi-conformer - just 'model_0'
-SEQ_TO_G_PATH_5 = "saved_objects/seq_to_g5.pt" # multi-conformer @ conf = 5
-SEQ_TO_G_PATH_6 = "saved_objects/seq_to_g6.pt" # data-augmentation; rna -> |list|=5 conformations
+SEQ_TO_G_PATH_4 = "saved_objects/seq_to_g4.pt" # single structure with adaptive k
 
 import logging
 logger = logging.getLogger(__name__)
@@ -46,16 +40,9 @@ logger = logging.getLogger(__name__)
 def _get_seq_to_g_setting(setting=1):
     if setting == 1:
         return SEQ_TO_G_PATH_1
-    elif setting == 2:
-        return SEQ_TO_G_PATH_2
-    elif setting == 3:
-        return SEQ_TO_G_PATH_3
     elif setting == 4:
         return SEQ_TO_G_PATH_4  
-    elif setting == 5:
-        return SEQ_TO_G_PATH_5
-    else:
-        return SEQ_TO_G_PATH_6
+    raise ValueError(f"Unsupported graph featurizer setting: {setting}")
 
 # with pt ft gRNAde & RNA cross attention fusion module
 class MolRNADataset_(Dataset):
@@ -199,14 +186,13 @@ class MolRNADataset(Dataset):
     * We clone() the cached Data to avoid accidental in-place modification across samples.
     * Features are returned as torch.FloatTensor so collate_fn can stack them cleanly.
     """
-    def __init__(self, ds_, setting=1, aug=False, task='training'):
+    def __init__(self, ds_, setting=1, task='training'):
         """
         ds_ columns:
         SMILES | Target_RNA_sequence | ... | pKd
         """
-        logger.info(f'Initializing MolRNADataset with for {task} setting={setting} and aug={aug}')
+        logger.info(f'Initializing MolRNADataset with for {task} setting={setting}')
         self.data = ds_.reset_index(drop=True)
-        self.aug = aug
 
         # replace all invalid nucleotides ('T', 'X' and 'Y') -> 'U'
         self.data["Target_RNA_sequence"] = (
@@ -297,9 +283,6 @@ class MolRNADataset(Dataset):
         #print(f'seq len -> {len(rna_seq)}')
 
         _g = self.seq_to_g[rna_seq]
-        if self.aug:
-            # settings (3)/(6): seq_to_g[seq] is a list[Data] (5 conformers)
-            _g = random.choice(_g)
         g = _g.clone()
 
         ernie = torch.from_numpy(self.ernie_rna_emb.iloc[idx].values.astype(np.float32))
@@ -357,4 +340,4 @@ def main():
 if __name__ == "__main__":
      main()
 
-    
+

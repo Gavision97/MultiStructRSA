@@ -2,6 +2,7 @@ import os
 os.environ["CUBLAS_WORKSPACE_CONFIG"] = ":4096:8"
 
 import gc
+import json
 import numpy as np
 import pandas as pd
 import torch
@@ -15,7 +16,7 @@ torch.backends.cudnn.deterministic = True
 
 from utils.utils import *
 from utils.tools import *
-from utils.MolRNACDatasetPertubation import MolRNADatasetPertubation
+from utils.MolRNACDataset import MolRNADatasetPertubation
 from models.MultiStructRSA import *
 
 import logging
@@ -26,6 +27,23 @@ CHECKPOINT_ROOT = os.path.join("saved_objects", "cv")
 OUTPUT_DIR = os.path.join("results", "table_results", "perturbation_analysis_permutation")
 
 METRICS = ["p", "s", "rmse", "r2"]
+RESULT_FILES = ["repeat_metrics.csv", "fold_summary.csv", "sample_predictions.csv", "structure_permutations.csv"]
+PERMUTATION_COLUMNS = ["fold", "perturbation", "source_rna_sequence", "perturbed_rna_sequence"]
+
+
+def _write_csv(frame, path):
+    """Write a CSV atomically so parallel fold jobs never expose partial files."""
+    temporary_path = f"{path}.{os.getpid()}.tmp"
+    frame.to_csv(temporary_path, index=False)
+    os.replace(temporary_path, path)
+
+
+def _write_json(data, path):
+    temporary_path = f"{path}.{os.getpid()}.tmp"
+    with open(temporary_path, "w") as handle:
+        json.dump(data, handle, indent=2)
+        handle.write("\n")
+    os.replace(temporary_path, path)
 
 
 def get_metrics(y_true, y_pred):
@@ -59,16 +77,190 @@ def save_results(output_dir, repeat_results, fold_results, sample_results,
                  permutation_results):
     os.makedirs(output_dir, exist_ok=True)
 
-    pd.DataFrame(repeat_results).to_csv(
-        os.path.join(output_dir, "repeat_metrics.csv"), index=False)
-    pd.DataFrame(fold_results).to_csv(
-        os.path.join(output_dir, "fold_summary.csv"), index=False)
-    pd.DataFrame(sample_results).to_csv(
-        os.path.join(output_dir, "sample_predictions.csv"), index=False)
-    pd.DataFrame(permutation_results).to_csv(
-        os.path.join(output_dir, "structure_permutations.csv"), index=False)
-    get_summary(fold_results).to_csv(
-        os.path.join(output_dir, "summary.csv"), index=False)
+    _write_csv(pd.DataFrame(repeat_results),
+               os.path.join(output_dir, "repeat_metrics.csv"))
+    _write_csv(pd.DataFrame(fold_results),
+               os.path.join(output_dir, "fold_summary.csv"))
+    _write_csv(pd.DataFrame(sample_results),
+               os.path.join(output_dir, "sample_predictions.csv"))
+    _write_csv(pd.DataFrame(permutation_results),
+               os.path.join(output_dir, "structure_permutations.csv"))
+    _write_csv(get_summary(fold_results),
+               os.path.join(output_dir, "summary.csv"))
+
+
+def aggregate_fold_results(input_dir, n_folds=5, require_complete=True):
+    """Combine ``fold_1`` ... ``fold_N`` outputs into their parent directory.
+
+    When ``require_complete`` is false, this is safe to call at the end of
+    every Slurm array task: it simply returns until the final fold is present.
+    """
+    fold_dirs = [
+        os.path.join(input_dir, f"fold_{fold}")
+        for fold in range(1, n_folds + 1)
+    ]
+    missing = [
+        os.path.join(fold_dir, filename)
+        for fold_dir in fold_dirs
+        for filename in RESULT_FILES
+        if not os.path.isfile(os.path.join(fold_dir, filename))
+    ]
+    if missing:
+        if require_complete:
+            raise FileNotFoundError(f"Missing fold result files: {missing}")
+        return False
+
+    combined = {}
+    for filename in RESULT_FILES:
+        frame = pd.concat(
+            [pd.read_csv(os.path.join(fold_dir, filename))
+             for fold_dir in fold_dirs],
+            ignore_index=True,
+        )
+        if "fold" in frame.columns:
+            sort_columns = ["fold"]
+            for column in ("perturbation", "source_index"):
+                if column in frame.columns:
+                    sort_columns.append(column)
+            frame = frame.sort_values(sort_columns).reset_index(drop=True)
+        combined[filename] = frame
+
+    fold_summary = combined["fold_summary.csv"]
+    expected_folds = list(range(1, n_folds + 1))
+    observed_folds = sorted(fold_summary["fold"].astype(int).tolist())
+    if observed_folds != expected_folds:
+        raise ValueError(
+            f"Expected fold summaries {expected_folds}, got {observed_folds}")
+    if fold_summary["n_perturbations"].nunique() != 1:
+        raise ValueError("Fold results use different perturbation counts")
+
+    for filename, frame in combined.items():
+        _write_csv(frame, os.path.join(input_dir, filename))
+    _write_csv(get_summary(fold_summary.to_dict(orient="records")),
+               os.path.join(input_dir, "summary.csv"))
+
+    first_config_path = os.path.join(fold_dirs[0], "run_config.json")
+    if os.path.isfile(first_config_path):
+        with open(first_config_path) as handle:
+            config = json.load(handle)
+        config["folds"] = expected_folds
+        config["output_dir"] = input_dir
+        config["aggregated_from"] = fold_dirs
+        _write_json(config, os.path.join(input_dir, "run_config.json"))
+
+    logger.info("Aggregated %s perturbation folds in %s", n_folds, input_dir)
+    return True
+
+
+def aggregate_multiseed_results(input_dir, model_seeds, n_folds=5,
+                                require_complete=True):
+    """Combine completed ``seed_N`` directories and verify matched shuffles."""
+    model_seeds = [int(model_seed) for model_seed in model_seeds]
+    if not model_seeds or len(model_seeds) != len(set(model_seeds)):
+        raise ValueError("model_seeds must contain unique seed identifiers")
+
+    required_paths = []
+    for model_seed in model_seeds:
+        seed_dir = os.path.join(input_dir, f"seed_{model_seed}")
+        required_paths.extend([
+            os.path.join(seed_dir, "fold_summary.csv"),
+            os.path.join(seed_dir, "structure_permutations.csv"),
+        ])
+    missing = [path for path in required_paths if not os.path.isfile(path)]
+    if missing:
+        if require_complete:
+            raise FileNotFoundError(f"Missing seed result files: {missing}")
+        return False
+
+    seed_frames = []
+    reference_permutations = None
+    expected_folds = list(range(1, n_folds + 1))
+    for model_seed in model_seeds:
+        seed_dir = os.path.join(input_dir, f"seed_{model_seed}")
+        fold_df = pd.read_csv(os.path.join(seed_dir, "fold_summary.csv"))
+        observed_folds = sorted(fold_df["fold"].astype(int).tolist())
+        if observed_folds != expected_folds:
+            raise ValueError(
+                f"Seed {model_seed} does not contain folds {expected_folds}")
+        if "model_seed" not in fold_df.columns or not (
+                fold_df["model_seed"] == model_seed).all():
+            raise ValueError(
+                f"Incorrect model_seed metadata for seed {model_seed}")
+        seed_frames.append(fold_df)
+
+        permutations = pd.read_csv(
+            os.path.join(seed_dir, "structure_permutations.csv")
+        )[PERMUTATION_COLUMNS]
+        permutations = permutations.sort_values(
+            PERMUTATION_COLUMNS).reset_index(drop=True)
+        if reference_permutations is None:
+            reference_permutations = permutations
+        elif not permutations.equals(reference_permutations):
+            raise ValueError(
+                f"Seed {model_seed} did not use the matched permutations")
+
+    seed_fold_summary = pd.concat(seed_frames, ignore_index=True)
+    seed_fold_summary = seed_fold_summary.sort_values(
+        ["model_seed", "fold"]).reset_index(drop=True)
+    if seed_fold_summary["n_perturbations"].nunique() != 1:
+        raise ValueError("Model seeds use different perturbation counts")
+    _write_csv(seed_fold_summary,
+               os.path.join(input_dir, "seed_fold_summary.csv"))
+
+    seed_rows = []
+    for model_seed, fold_df in seed_fold_summary.groupby(
+            "model_seed", sort=True):
+        row = {
+            "model_seed": int(model_seed),
+            "n_folds": len(fold_df),
+            "n_perturbations": int(fold_df["n_perturbations"].iloc[0]),
+        }
+        for metric in METRICS:
+            row[f"perturbation_{metric}"] = float(
+                fold_df[f"perturbation_{metric}_mean"].mean())
+        seed_rows.append(row)
+    seed_summary = pd.DataFrame(seed_rows)
+    _write_csv(seed_summary, os.path.join(input_dir, "seed_summary.csv"))
+
+    paired_test_path = os.path.join(input_dir, "paired_t_tests.csv")
+    if os.path.isfile(paired_test_path):
+        os.remove(paired_test_path)
+
+    config = {
+        "model_seeds": model_seeds,
+        "n_model_seeds": len(seed_summary),
+        "n_folds_per_seed": n_folds,
+        "n_perturbations": int(seed_summary["n_perturbations"].iloc[0]),
+        "aggregation": (
+            "perturbation metrics averaged over folds within each model seed"
+        ),
+        "matched_permutations_across_seeds": True,
+    }
+    _write_json(config,
+                os.path.join(input_dir, "multiseed_run_config.json"))
+    logger.info("Aggregated perturbation seeds %s in %s", model_seeds,
+                input_dir)
+    return True
+
+
+def finalize_perturbation_outputs(output_dir, n_folds=5,
+                                  expected_model_seeds=None):
+    """Automatically finalize array outputs when their last task completes."""
+    result_dir = os.path.normpath(output_dir)
+    result_name = os.path.basename(result_dir)
+
+    if result_name.startswith("fold_"):
+        result_dir = os.path.dirname(result_dir)
+        if not aggregate_fold_results(
+                result_dir, n_folds=n_folds, require_complete=False):
+            return False
+        result_name = os.path.basename(result_dir)
+
+    if result_name.startswith("seed_") and expected_model_seeds:
+        return aggregate_multiseed_results(
+            os.path.dirname(result_dir), expected_model_seeds,
+            n_folds=n_folds, require_complete=False)
+    return True
 
 
 def perturbation_analysis(dataset=None, model_setting="full", val_setting=4,
@@ -82,7 +274,7 @@ def perturbation_analysis(dataset=None, model_setting="full", val_setting=4,
                           checkpoint_root=CHECKPOINT_ROOT, output_dir=OUTPUT_DIR,
                           fold_datasets=None, checkpoint_dir=None,
                           checkpoint_pattern="model_fold{fold}.pt",
-                          model_seed=None):
+                          model_seed=None, expected_model_seeds=None):
     """
     Evaluate fixed CV checkpoints using complete permutations of RNA structures.
 
@@ -97,9 +289,6 @@ def perturbation_analysis(dataset=None, model_setting="full", val_setting=4,
         f'dataset seed:{dataset_seed}, batch size:{batch_size}, '
         f'model setting:{model_setting}'
     )
-
-    if n_perturbations < 1:
-        raise ValueError("n_perturbations must be at least 1")
 
     selected_folds = folds if folds else list(range(1, n + 1))
 
@@ -144,8 +333,7 @@ def perturbation_analysis(dataset=None, model_setting="full", val_setting=4,
 
         test_ds = MolRNADatasetPertubation(
             test_df, setting=val_setting, shuffle_struct=False,
-            rna_aug=False, mol_aug=False, task="perturbation analysis",
-            is_seq_emb=is_seq_emb)
+            task="perturbation analysis", is_seq_emb=is_seq_emb)
         test_loader = DataLoader(
             test_ds, batch_size=batch_size, shuffle=False,
             collate_fn=MolRNADatasetPertubation.collate_fn,
@@ -287,4 +475,8 @@ def perturbation_analysis(dataset=None, model_setting="full", val_setting=4,
 
     summary = get_summary(fold_results)
     logger.info(f"Completed perturbation analysis\n{summary.to_string(index=False)}")
+    finalize_perturbation_outputs(
+        output_dir, n_folds=n,
+        expected_model_seeds=expected_model_seeds,
+    )
     return summary.to_dict(orient="records")[0]

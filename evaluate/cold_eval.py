@@ -46,7 +46,7 @@ def choose_cold_type(cold_type= "cold_rna"):
      
 
 def preform_cold_blind_eval(cold_type="cold_rna", model_setting="full", train_setting=4, val_setting=4,
-                            rna_aug=False, mol_aug=False, patience=20, warm_up_epochs=10, delta=1e-5, lr=5e-5, wd=1e-5, dropout=0.1, exclude_modalities=None,
+                            patience=20, warm_up_epochs=10, delta=1e-5, lr=5e-5, wd=1e-5, dropout=0.1, exclude_modalities=None,
                             freeze_grnade=False, smiles_seq_setting='deep', smiles_expert_setting='proj', batch_size=1,
                             num_workers=8, is_plot=False, is_seq_emb=False, d_model=128, ffn_mult=4, bdcf_blocks=1,
                             node_pool='attn', token_pool='mean', n=10, fam_name=None, plot_name="loss_curve",
@@ -69,18 +69,10 @@ def preform_cold_blind_eval(cold_type="cold_rna", model_setting="full", train_se
 
         
         # load current fold train, val & test splits
-        # train was splitted into 85, 15 train & val
         train_df = pd.read_csv(os.path.join(cold_path, f"cold_{cold_name}_train_fold{i}.csv")).loc[:, ["SMILES", "Target_RNA_sequence", "Molecule_name", "pKd"]].copy()
         val_df = pd.read_csv(os.path.join(cold_path, f"cold_{cold_name}_val_fold{i}.csv")).loc[:, ["SMILES", "Target_RNA_sequence", "Molecule_name", "pKd"]].copy()
         test_df = pd.read_csv(os.path.join(cold_path, f"cold_{cold_name}_test_fold{i}.csv")).loc[:, ["SMILES", "Target_RNA_sequence", "Molecule_name", "pKd"]].copy()
         
-
-        #splitter = GroupShuffleSplit(n_splits=1, test_size=0.15, random_state=dataset_seed)
-        #train_idx, val_idx = next(splitter.split(train_df, groups=train_df["Target_RNA_sequence"]))
-
-        #val_df = train_df.iloc[val_idx].copy()
-        #train_df = train_df.iloc[train_idx].copy()
-        # sanity checks for cold split
         train_val_overlap = set(train_df[cold_column]) & set(val_df[cold_column])
         train_test_overlap = set(train_df[cold_column]) & set(test_df[cold_column])
         val_test_overlap = set(val_df[cold_column]) & set(test_df[cold_column])
@@ -98,9 +90,9 @@ def preform_cold_blind_eval(cold_type="cold_rna", model_setting="full", train_se
             logger.info(f"(unique RNA train, val, test) -> ({train_df['Target_RNA_sequence'].nunique()}, {val_df['Target_RNA_sequence'].nunique()}, {test_df['Target_RNA_sequence'].nunique()})")
             logger.info(f"(unique molecule names train, val, test) -> ({train_df['Molecule_name'].nunique()}, {val_df['Molecule_name'].nunique()}, {test_df['Molecule_name'].nunique()})")
 
-        train_ds = MolRNADataset(train_df, setting=train_setting, rna_aug=rna_aug, mol_aug=mol_aug, task="training", is_seq_emb=is_seq_emb)
-        val_ds = MolRNADataset(val_df, setting=val_setting, rna_aug=False, mol_aug=False, task="evaluating", is_seq_emb=is_seq_emb)
-        test_ds = MolRNADataset(test_df, setting=val_setting, rna_aug=False, mol_aug=False, task="evaluating", is_seq_emb=is_seq_emb)
+        train_ds = MolRNADataset(train_df, setting=train_setting, task="training", is_seq_emb=is_seq_emb)
+        val_ds = MolRNADataset(val_df, setting=val_setting, task="evaluating", is_seq_emb=is_seq_emb)
+        test_ds = MolRNADataset(test_df, setting=val_setting, task="evaluating", is_seq_emb=is_seq_emb)
 
         g = torch.Generator().manual_seed(seed)
 

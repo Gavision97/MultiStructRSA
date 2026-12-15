@@ -23,24 +23,6 @@ def get_args():
         help="Experiment name (used for result tracking)"
     )
     parser.add_argument(
-        "--exp_id",
-        type=int,
-        default=1,
-        help=(
-            "Experiment number used for trained_cold/<date>/exp<ID>_cold_rna "
-            "checkpoints and external_validation/<date>/exp<ID> results"
-        )
-    )
-    parser.add_argument(
-        "--date",
-        type=str,
-        default="undated",
-        help=(
-            "Date label used for both the pretrained checkpoint directory and "
-            "external-validation result directory"
-        )
-    )
-    parser.add_argument(
         "--log_msg",
         type=str,
         default="log message",
@@ -84,7 +66,7 @@ def get_args():
         "--setting",
         type=str,
         default="cv",
-        choices=["cv", "loo_cv", "cold", "train_cold", "train_scaffold", "external", "screen", "smi_emb_gen", "perturbation"],
+        choices=["cv", "loo_cv", "cold", "train_scaffold", "screen", "smi_emb_gen", "perturbation"],
         help="Execution setting (e.g. SMILES feature generation, stratified k-fold CV evaluation, etc.)"
     )
     parser.add_argument(
@@ -116,41 +98,20 @@ def get_args():
         help="Whether input RNA embeddings are sequence-level (F,) or nucleotide-level (L, F), where L is sequence length and F is feature dimension"
     )
 
-    # dataset / augmentation
+    # dataset
     parser.add_argument(
         "--train_setting",
         type=int,
         default=4,
+        choices=[1, 4],
         help="gRNAde graph featurizer setting for training"
     )
     parser.add_argument(
         "--val_setting",
         type=int,
         default=4,
+        choices=[1, 4],
         help="gRNAde graph featurizer setting for validation/testing"
-    )
-
-    parser.add_argument(
-        "--shuffle_struct",
-        type=str,
-        default="False",
-        choices=["True", "False"],
-        help="Whether to shuffle and choose incorrect RNA structure randomly (for ablation study)"
-    )
-
-    parser.add_argument(
-        "--rna_aug",
-        type=str,
-        default="False",
-        choices=["True", "False"],
-        help="Whether to use RNA data augmentation while training"
-    )
-    parser.add_argument(
-        "--mol_aug",
-        type=str,
-        default="False",
-        choices=["True", "False"],
-        help="Whether to use SMILES data augmentation while training"
     )
 
     # training hyperparameters
@@ -178,7 +139,7 @@ def get_args():
         "--batch_size",
         type=int,
         default=1,
-        help="Train/val batch size (w/o aug=1, w > 1)"
+        help="Train/validation batch size"
     )
     parser.add_argument(
         "--num_workers",
@@ -189,20 +150,9 @@ def get_args():
     parser.add_argument(
         "--max_epochs",
         type=int,
-        default=200,
+        default=300,
         help="Maximum number of training epochs used by training settings"
     )
-    parser.add_argument(
-        "--model_save_dir",
-        type=str,
-        default=None,
-        help=(
-            "Optional train_cold checkpoint output directory or external-evaluation "
-            "checkpoint directory. By default saved_objects/trained_cold/<date>/"
-            "exp<ID>_cold_rna is used."
-        )
-    )
-
     # cross-validation / splits
     parser.add_argument(
         "--cv_method",
@@ -277,6 +227,26 @@ def get_args():
         help="Seed identifier stored with perturbation results"
     )
     parser.add_argument(
+        "--model_seeds",
+        type=int,
+        nargs="+",
+        default=None,
+        help=(
+            "Run and aggregate several seeded perturbation models in one "
+            "pipeline (for example: 1 2 3 4 5)"
+        )
+    )
+    parser.add_argument(
+        "--expected_model_seeds",
+        type=int,
+        nargs="+",
+        default=None,
+        help=(
+            "Seed set expected by parallel perturbation jobs; aggregation "
+            "runs automatically after all seed directories are complete"
+        )
+    )
+    parser.add_argument(
         "--output_dir",
         type=str,
         default=None,
@@ -307,8 +277,8 @@ def get_args():
     parser.add_argument(
         "--smiles_path",
         type=str,
-        default="/home/gavrilev/Thesis/src/datasets/PDBBind2020/pdbbind_unique_smiles.pkl", # /home/gavrilev/Thesis/src/datasets/PDBBind2020/pdbbind_unique_smiles.pkl
-        help="Path to pickled SMILES molecule set"
+        default=None,
+        help="Path to a pickled SMILES molecule set"
     )
     parser.add_argument(
         "--smiles_features_gen",
@@ -320,7 +290,7 @@ def get_args():
     parser.add_argument(
         "--save_name",
         type=str,
-        default="smiles_emb_pdbbind", # smiles_emb_pdbbind for PDBBindNL2020 custom dataset, smiles_emb_enamine for case study
+        default="smiles_embeddings",
         help="Generated SMILES embeddings save name; will be saved to embeddings/smiles/<save_name>.pkl"
     )
 
@@ -407,17 +377,17 @@ def get_args():
 
     parser.add_argument("--patience",
                         type=int,
-                        default=20,
+                        default=100,
                         help="Patience for early stopping")
 
     parser.add_argument("--warm_up_epochs",
                         type=int,
-                        default=50,
+                        default=0,
                         help="Number of warm-up epochs before early stopping starts")
 
     parser.add_argument("--delta",
                         type=float,
-                        default=1e-6,
+                        default=0,
                         help="Minimum improvement required for early stopping")
 
     return parser.parse_args()

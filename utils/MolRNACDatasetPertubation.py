@@ -14,12 +14,12 @@ class MolRNADatasetPertubation(MolRNADataset):
     paired with a different structure and every structure is used exactly once.
     """
 
-    def __init__(self, ds_, setting=1, shuffle_struct=False, rna_aug=False,
-                 mol_aug=False, task='perturbation analysis', is_seq_emb=False):
-        super().__init__(ds_, setting=setting, shuffle_struct=shuffle_struct,
-                         rna_aug=rna_aug, mol_aug=mol_aug, task=task,
+    def __init__(self, ds_, setting=1, shuffle_struct=False,
+                 task='perturbation analysis', is_seq_emb=False):
+        super().__init__(ds_, setting=setting, task=task,
                          is_seq_emb=is_seq_emb)
 
+        self.shuffle_struct = shuffle_struct
         self.struct_permutation = {}
         if self.shuffle_struct:
             self.permute_structures()
@@ -45,7 +45,6 @@ class MolRNADatasetPertubation(MolRNADataset):
         row = self.data.iloc[idx]
 
         smiles = row["SMILES"]
-        smiles_aug = row["SMILES_aug"]
         rna_seq = row["Target_RNA_sequence"]
 
         if self.shuffle_struct:
@@ -56,8 +55,6 @@ class MolRNADatasetPertubation(MolRNADataset):
         else:
             g_obj = self.seq_to_g[rna_seq]
 
-        if self.rna_aug:
-            g_obj = random.choice(g_obj)
         g = g_obj.clone()
 
         curr_rna_emb = self.rna_emb[rna_seq]
@@ -70,8 +67,8 @@ class MolRNADatasetPertubation(MolRNADataset):
             ernie = ernie.mean(dim=0)
             rinalmo = rinalmo.mean(dim=0)
 
-        chemberta = self.chemberta_dict[smiles_aug]
-        simson = self.simson_dict[smiles_aug]
+        chemberta = self.chemberta_dict[smiles]
+        simson = self.simson_dict[smiles]
         morgan_fingerprint = self.morgan_dict[smiles]
         mordred_descriptors = self.mordred_dict[smiles]
 

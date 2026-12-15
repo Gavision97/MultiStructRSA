@@ -28,8 +28,6 @@ FREEZE_GRNADE="False"
 
 TRAIN_SETTING=4
 VAL_SETTING=4
-MOL_AUG="False"
-RNA_AUG="False"
 IS_SEQ_EMB="False"
 
 RES_FILE_NAME="cold_rm_${DATE}"
@@ -77,7 +75,7 @@ DEVICE="cuda"
 SEED=2
 DATASET_SEED=2
 
-LOG_MSG="cold_rm_${DATE}_exp${EXP_ID} - MultiStructRSA (${MODEL_SETTING} version) - TRAIN SETTING=${TRAIN_SETTING}; VAL SETTING=${VAL_SETTING}; RNA AUG=${RNA_AUG}; MOL AUG=${MOL_AUG}; PATIENCE=${PATIENCE}; WARM UP=${WARM_UP_EPOCHS}; DELTA=${DELTA}; SEED=${SEED}; DATASET SEED=${DATASET_SEED}"
+LOG_MSG="cold_rm_${DATE}_exp${EXP_ID} - MultiStructRSA (${MODEL_SETTING} version) - TRAIN SETTING=${TRAIN_SETTING}; VAL SETTING=${VAL_SETTING}; PATIENCE=${PATIENCE}; WARM UP=${WARM_UP_EPOCHS}; DELTA=${DELTA}; SEED=${SEED}; DATASET SEED=${DATASET_SEED}"
 
 ################  Following lines will be executed by a compute node  ################
 
@@ -105,8 +103,6 @@ python main.py \
   --freeze_grnade "$FREEZE_GRNADE" \
   --train_setting "$TRAIN_SETTING" \
   --val_setting "$VAL_SETTING" \
-  --rna_aug "$RNA_AUG" \
-  --mol_aug "$MOL_AUG" \
   --is_seq_emb "$IS_SEQ_EMB" \
   --patience "$PATIENCE" \
   --warm_up_epochs "$WARM_UP_EPOCHS" \

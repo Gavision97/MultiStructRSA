@@ -30,20 +30,20 @@ logger = logging.getLogger(__name__)
 #SEED = 1
 #SEED_DATASET = 2 
 
-# early stopping hyperparameters: 
-#PATIENCE = 20 # for early stopping
-#WARM_UP_EPOCHS = 50
-MODE = 'min'
-#DELTA = 1e-6 # 0.0001 ;for early stopping (11/03, 1e-4 -> 5e-5 -> 1e-6)
-#MIN_EPOCHS = 50
+'''
+To reproduce our results for cross-validation, use seed=1, seed_dataset=42/2,
+patience=100, delta=0, warm_up_epochs=0, delta=0.
 
-# MultiStructRSA training hyperparameters:
+To reproduce our ablation study results, for each model setting configuration (e.g., w/o seq),
+use 5 seed values (1-5), dataset_seed=2, patience=30, warm_up_epochs=50, delta=1e-6
+'''
+
+MODE = 'min'
+
 MAX_EPOCHS = 300
 NUM_WORKERS = 0
 
-COLD_PATH = os.path.join("datasets", "blind_test", "processed")
 RSIM_PATH = os.path.join("datasets", "RSIM")
-
 ALL_SF_DATASET_PATH = os.path.join("datasets", "RSIM", "All_sf_dataset_v1.csv")
 
 
@@ -51,13 +51,13 @@ ALL_SF_DATASET_PATH = os.path.join("datasets", "RSIM", "All_sf_dataset_v1.csv")
 def rmse_loss(y_true, y_pred):
     return torch.sqrt(torch.mean((y_true - y_pred) ** 2))
 
-def cv_eval(dataset=None, model_setting="full", train_setting=4, val_setting=4, shuffle_struct=False, rna_aug=False, mol_aug=False, patience=20, warm_up_epochs=10, delta=1e-5, lr=5e-5, wd=1e-5, dropout=0.1, exclude_modalities=None, freeze_grnade=False, smiles_seq_setting='deep', smiles_expert_setting='proj', batch_size=1, num_workers=8,
+def cv_eval(dataset=None, model_setting="full", train_setting=4, val_setting=4, patience=20, warm_up_epochs=10, delta=1e-5, lr=5e-5, wd=1e-5, dropout=0.1, exclude_modalities=None, freeze_grnade=False, smiles_seq_setting='deep', smiles_expert_setting='proj', batch_size=1, num_workers=8,
             is_plot=False, is_seq_emb=False, d_model=128, ffn_mult=4, bdcf_blocks=1, node_pool='attn', token_pool='mean', n=10, fam_name=None, plot_name="loss_curve", device="cuda", dataset_seed=2, seed=1,
             save_predictions=False, res_file_name=None, save_model=False):
     """
     Run stratified k-fold cross-validation for a selected MultiStructRSA model setting.
 
-    The function trains and evaluates the chosen model configuration on `n`
+    The function trains and evaluates the chosen model configuration on N`
     stratified folds of the input dataset. For each fold, it trains the model,
     evaluates it after every epoch on the validation split, applies early
     stopping based on validation RMSE, saves a loss plot, and records the best
@@ -110,7 +110,7 @@ def cv_eval(dataset=None, model_setting="full", train_setting=4, val_setting=4, 
     logger.info(
         f'K folds:{n}, seed:{seed}, dataset seed:{dataset_seed} batch size:{batch_size}, '
         f'max epochs:{MAX_EPOCHS}, lr:{lr}, weight decay:{wd}, dropout:{dropout} num_workers:{num_workers}, '
-        f'patience:{patience}, warm up epo:{warm_up_epochs}, delta:{delta}, shuffle_struct:{shuffle_struct}'
+        f'patience:{patience}, warm up epo:{warm_up_epochs}, delta:{delta}'
     )
     
     if save_predictions and not res_file_name:
@@ -129,8 +129,8 @@ def cv_eval(dataset=None, model_setting="full", train_setting=4, val_setting=4, 
         train_df = all_df.iloc[train_index].reset_index(drop=True)
         test_df = all_df.iloc[test_index].reset_index(drop=True)
 
-        train_ds = MolRNADataset(train_df, setting=train_setting, shuffle_struct=shuffle_struct, rna_aug=rna_aug, mol_aug=mol_aug, task="training", is_seq_emb=is_seq_emb)
-        val_ds = MolRNADataset(test_df, setting=val_setting, shuffle_struct=False, rna_aug=False, mol_aug=False, task="evaluating", is_seq_emb=is_seq_emb)
+        train_ds = MolRNADataset(train_df, setting=train_setting, task="training", is_seq_emb=is_seq_emb)
+        val_ds = MolRNADataset(test_df, setting=val_setting, task="evaluating", is_seq_emb=is_seq_emb)
         g = torch.Generator().manual_seed(seed) # determinism per fold
 
         logger.info(f"\nFold number {fold+1}/{n}")

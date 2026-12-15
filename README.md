@@ -20,6 +20,31 @@ This repository contains the R-SIM experiments used for model development,
 including hyperparameter search, sensitivity and ablation studies, stratified
 cross-validation, and RNA/molecule cold-start evaluation.
 
+## Environment setup
+
+The experiments were run with Python 3.11.9 and CUDA 12.1. Create the minimal
+Conda environment from the repository root:
+
+```bash
+conda env create -f environment.yml
+conda activate multistructrsa
+```
+
+The environment installs the CUDA 12.1 builds of PyTorch 2.3.1 and the
+PyTorch Geometric extensions used in the experiments. A CUDA 12.1-compatible
+NVIDIA driver is therefore required for GPU execution. Confirm the setup with:
+
+```bash
+python -c "import torch, torch_geometric, torch_scatter; print(torch.__version__, torch.version.cuda)"
+python main.py --help
+```
+
+To update an environment created from an earlier version of the file, run:
+
+```bash
+conda env update -n multistructrsa -f environment.yml --prune
+```
+
 ## Before running an experiment
 
 Run commands from this directory (`Thesis/src`) in the project's Python
@@ -95,7 +120,7 @@ python main.py \
   --model_setting full \
   --exclude_modalities morgan ernie \
   --train_setting 4 --val_setting 4 \
-  --rna_aug False --mol_aug True --is_seq_emb False \
+  --is_seq_emb False \
   --lr 2e-5 --wd 1e-6 --dropout 0.1 \
   --patience 20 --warm_up_epochs 10 --delta 1e-4 \
   --d_model 128 --ffn_mult 4 --bdcf_blocks 2 \
@@ -140,7 +165,7 @@ python main.py \
   --model_setting full \
   --exclude_modalities morgan ernie \
   --train_setting 4 --val_setting 4 \
-  --rna_aug False --mol_aug True --is_seq_emb False \
+  --is_seq_emb False \
   --lr 2e-5 --wd 1e-6 --dropout 0.1 \
   --patience 20 --warm_up_epochs 50 --delta 1e-6 \
   --d_model 128 --ffn_mult 4 --bdcf_blocks 2 \
@@ -170,3 +195,36 @@ should remain separate.
 Run `python main.py --help` to inspect the complete CLI. Options not shown as
 user choices above are model or training hyperparameters and should remain at
 the fixed values used by the runner scripts.
+
+## RNA-structure perturbation analysis
+
+The manuscript's five-seed perturbation experiment is a single pipeline. Run
+the following command from the repository root after the five sets of saved
+CV checkpoints have been created:
+
+```bash
+python main.py \
+  --setting perturbation \
+  --model_setting full \
+  --model_seeds 1 2 3 4 5 \
+  --n_perturbations 100 \
+  --k_fold 5 \
+  --dataset_seed 2 \
+  --seed 1 \
+  --val_setting 4 \
+  --batch_size 1 \
+  --num_workers 0 \
+  --device cpu
+```
+
+This evaluates all five folds for every model seed, combines fold results,
+checks that every model seed used identical structure permutations, and writes
+the final `seed_fold_summary.csv`, `seed_summary.csv`, and
+`multiseed_run_config.json` files under
+`results/table_results/perturbation_analysis_permutation/`. No separate
+aggregation command is required.
+
+Fold-parallel Slurm runs are also finalized automatically. Each completed
+array task checks whether all expected folds and seeds are present; the last
+task performs the same validated aggregation inside
+`evaluate/perturbation_analysis.py`.

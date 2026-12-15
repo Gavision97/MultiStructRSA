@@ -13,51 +13,6 @@ logger = logging.getLogger(__name__)
 
 COLD_PATH = 'datasets/blind_test/'
 
-#############################################################################################
-"""
-SMILES randomization adapted from:
-
-Bjerrum, E. J. (2017).
-"SMILES enumeration as data augmentation for neural network modeling of molecules."
-arXiv:1703.07076
-
-Official implementation:
-https://github.com/Ebjerrum/SMILES-enumeration
-"""
-def randomize_smiles(smiles, canonical=False, isomericSmiles=True):
-    """Randomize SMILES atom ordering for data augmentation"""
-    m = Chem.MolFromSmiles(smiles)
-    if m is None:
-        return None
-
-    atom_order = list(range(m.GetNumAtoms()))
-    np.random.shuffle(atom_order)
-
-    m = Chem.RenumberAtoms(m, atom_order)
-    return Chem.MolToSmiles(
-        m,
-        canonical=canonical,
-        isomericSmiles=isomericSmiles
-    )
-
-#############################################################################################
-def enumerate_unique(smiles, n=10, max_tries=100):
-    """
-    Generate up to n unique randomized SMILES for the same molecule
-    using atom-order randomization.
-    """
-    seen = {smiles}
-    tries = 0
-
-    while len(seen) < n and tries < max_tries:
-        s = randomize_smiles(smiles)
-        if s is not None:
-            seen.add(s)
-        tries += 1
-
-    return list(seen)
-
-#################################################################################################3
 # same style as their code
 def set_seed(seed_):
     random.seed(seed_)
@@ -70,11 +25,6 @@ def set_seed(seed_):
     torch.use_deterministic_algorithms(True)
 
 
-
-#def seed_worker(worker_id):
-#    worker_seed = torch.initial_seed() % 2**32
-#    np.random.seed(worker_seed)
-#    random.seed(worker_seed)
 #################################################################################################
 
 def load_cold_data(cold_type="cold_rna"):
@@ -89,7 +39,7 @@ def load_cold_data(cold_type="cold_rna"):
 
 def get_cold_splits(curr_cold_df=None, cold_dfs=None, all_df=None, fold=0):
     """
-    Generate train/test indices for a given cold-start fold.
+    generate train/test indices for a given cold-start fold.
 
     Args:
         curr_cold_df (pd.DataFrame): current fold dataframe used as test set.
@@ -116,7 +66,7 @@ def get_cold_splits(curr_cold_df=None, cold_dfs=None, all_df=None, fold=0):
 #################################################################################################
 
 
-# NOTE -> Scale after splitting to train/test (val) in order to avoid data leakage!
+# NOTE -> Scale after splitting to train/test (val) in order to avoid data leakage
 def scale(df: pd.DataFrame) -> pd.DataFrame:
     """
     Standard-scale all numeric feature columns (assumes first column is SMILES/ID),
@@ -139,7 +89,7 @@ def scale(df: pd.DataFrame) -> pd.DataFrame:
 
 def scale_nonzero(df: pd.DataFrame) -> pd.DataFrame:
     """
-    Scales numeric feature columns in a DataFrame using StandardScaler,
+    scales numeric feature columns in a DataFrame using StandardScaler,
     excluding rows where all feature values are zero.
 
     Parameters
@@ -222,4 +172,4 @@ def clean(smiles_features_df):
         logger.info(f'after filling nulls with zeros, there are -> {smiles_features_df.isna().sum().sum()} nulls')
    
     return smiles_features_df
-  #################################################################################################  
+  #################################################################################################

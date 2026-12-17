@@ -286,4 +286,4 @@ task performs the same validated aggregation inside
 ## Contact
 
 For any questions regarding MultiStructRSA, please feel free to contact
-Victor at [vicgav97@gmail.com](mailto:vicgav97@gmail.com).
+me (Victor) at [vicgav97@gmail.com](mailto:vicgav97@gmail.com).

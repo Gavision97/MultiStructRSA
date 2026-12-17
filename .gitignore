@@ -5,12 +5,57 @@
 *.err
 
 # =========================
-# Data files (excluded due to storage constraints)
+# Data files and generated ML artifacts
 # =========================
 *.csv
 *.h5
-embeddings/
-datasets/
+*.pkl
+*.pt
+*.pth
+*.ckpt
+*.npy
+*.parquet.nfs*
+
+# Keep data directories closed by default. The exceptions below are the
+# prepared, non-case-study inputs needed to reproduce the experiments.
+/datasets/*
+!/datasets/RSIM/
+!/datasets/RSIM/*.csv
+!/datasets/blind_test/
+/datasets/blind_test/*
+!/datasets/blind_test/rna/
+/datasets/blind_test/rna/*
+!/datasets/blind_test/rna/train_val_test_splits/
+!/datasets/blind_test/rna/train_val_test_splits/*.csv
+!/datasets/blind_test/mole/
+/datasets/blind_test/mole/*
+!/datasets/blind_test/mole/train_val_test_splits/
+!/datasets/blind_test/mole/train_val_test_splits/*.csv
+!/datasets/blind_test/rm/
+/datasets/blind_test/rm/*
+!/datasets/blind_test/rm/train_val_test_splits/
+!/datasets/blind_test/rm/train_val_test_splits/*.csv
+
+# Canonical precomputed features used by utils/MolRNACDataset.py.
+/embeddings/*
+!/embeddings/rna/
+/embeddings/rna/*
+!/embeddings/rna/rna_embeddings_clean.h5
+!/embeddings/smiles/
+/embeddings/smiles/*
+!/embeddings/smiles/smiles_emb.pkl
+
+# Prepared RNA graph used by the experiments.
+!/saved_objects/seq_to_g4.pt
+
+# Obtain gRNAde checkpoints from the upstream project; do not publish them in
+# this repository.
+/saved_objects/gRNAde_checkpoints/
+
+# AlphaFold3 predictions are intentionally not published. Experiments use the
+# prepared graph file above, so the raw structures are not required.
+/datasets/AlphaFold3 RNA Predicted Structures/
+/case_study/docking/af3/
 
 # =========================
 # Python cache & compiled files
@@ -31,14 +76,3 @@ conda-env/
 *.ipynb
 .ipynb_checkpoints/
 .jupyter/
-# =========================
-# Large ML artifacts / model checkpoints
-# =========================
-*.pt
-*.pth
-*.ckpt
-*.pkl
-*.npy
-*.parquet.nfs*
-
-/case_study/docking/af3/

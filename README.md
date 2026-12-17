@@ -55,8 +55,12 @@ the following prepared artifacts to be present:
 - the five cold-start train/validation/test splits under
   `datasets/blind_test/{rna,mole,rm}/train_val_test_splits/`;
 - precomputed RNA and molecule features under `embeddings/`;
-- the pretrained gRNAde encoder at
+- the pretrained gRNAde encoder. Follow the checkpoint download instructions
+  in the official
+  [geometric-rna-design repository](https://github.com/chaitjo/geometric-rna-design),
+  then place `gRNAde_drop3d@0.75_maxlen@500.h5` at
   `saved_objects/gRNAde_checkpoints/gRNAde_drop3d@0.75_maxlen@500.h5`.
+  Checkpoints are intentionally excluded from this repository.
 
 The runner scripts and commands below deliberately keep the final
 MultiStructRSA configuration fixed. Users should choose only the evaluation

@@ -45,6 +45,14 @@ To update an environment created from an earlier version of the file, run:
 conda env update -n multistructrsa -f environment.yml --prune
 ```
 
+The prepared RNA embeddings and RNA graph are stored with Git LFS. After
+cloning the repository, retrieve them with:
+
+```bash
+git lfs install
+git lfs pull
+```
+
 ## Before running an experiment
 
 Run commands from this directory (`Thesis/src`) in the project's Python
@@ -55,16 +63,25 @@ the following prepared artifacts to be present:
 - the five cold-start train/validation/test splits under
   `datasets/blind_test/{rna,mole,rm}/train_val_test_splits/`;
 - precomputed RNA and molecule features under `embeddings/`;
+- the prepared RNA graph at `saved_objects/seq_to_g4.pt`;
 - the pretrained gRNAde encoder. Follow the checkpoint download instructions
   in the official
   [geometric-rna-design repository](https://github.com/chaitjo/geometric-rna-design),
   then place `gRNAde_drop3d@0.75_maxlen@500.h5` at
   `saved_objects/gRNAde_checkpoints/gRNAde_drop3d@0.75_maxlen@500.h5`.
-  Checkpoints are intentionally excluded from this repository.
+  Checkpoints are intentionally excluded from this repository. The raw
+  AlphaFold3 predictions used to prepare the R-SIM structures are also
+  excluded; the committed RNA graph is the structural input used by these
+  experiments.
 
-The runner scripts and commands below deliberately keep the final
-MultiStructRSA configuration fixed. Users should choose only the evaluation
-setting, fold count where supported, and a run tag used to name outputs.
+The organized reproduction jobs are documented in
+[`job_settings/README.md`](job_settings/README.md). They deliberately keep the
+reported MultiStructRSA configuration fixed.
+
+The batch files use Slurm and are submitted with `sbatch`; they are not tied to
+MobaXterm, which is only an SSH client. Users without a Slurm cluster can run
+the equivalent `python main.py` commands shown below in an activated
+environment on a CUDA-capable workstation.
 
 ### Fixed final configuration
 
@@ -93,79 +110,89 @@ type:
 The number of cold-start folds is fixed at five by the prepared split files;
 `--k_fold` does not change it.
 
-### Runner script
+### Reproduction jobs
 
-Pass the cold-start type and a short run tag. A run tag may contain letters,
-numbers, dots, and hyphens, but no underscores.
+`job_settings/cold/` contains one directory per cold-start type and five jobs
+per directory, for training seeds 1–5. For example:
 
 ```bash
-bash job_settings/run_cold_start.sh cold_rna run01
-bash job_settings/run_cold_start.sh cold_mole run01
-bash job_settings/run_cold_start.sh cold_rm run01
+sbatch job_settings/cold/cold_rna/seed_1.sh
+sbatch job_settings/cold/cold_mole/seed_1.sh
+sbatch job_settings/cold/cold_rm/seed_1.sh
 ```
+
+The 15 jobs append to one table,
+`results/table_results/cold_5seed_reproduction.csv`. Run them sequentially to
+avoid concurrent writes to that shared file. The early-stopping parameters are
+recorded explicitly in every job and differ by cold-start type.
 
 ### Equivalent command line
 
-Change only `COLD_TYPE` and `RUN_TAG`.
+The following single template can be used instead of the Slurm files. Choose a
+`COLD_TYPE` and training `SEED`; the `case` block selects the reported
+early-stopping values. No dataset seed is needed because the split files are
+already fixed.
 
 ```bash
 COLD_TYPE=cold_rna
-RUN_TAG=run01
+SEED=1
+
+case "$COLD_TYPE" in
+  cold_rna)  PATIENCE=15; WARM_UP_EPOCHS=10; DELTA=1e-2 ;;
+  cold_mole) PATIENCE=15; WARM_UP_EPOCHS=10; DELTA=1e-3 ;;
+  cold_rm)   PATIENCE=20; WARM_UP_EPOCHS=50; DELTA=1e-6 ;;
+  *) echo "Unknown cold-start type: $COLD_TYPE" >&2; exit 2 ;;
+esac
 
 python main.py \
   --setting cold \
   --cold_type "$COLD_TYPE" \
-  --exp_name "multistructrsa_${COLD_TYPE}_${RUN_TAG}" \
-  --res_file_name "cold_${RUN_TAG}" \
-  --log_file_name "cold_${RUN_TAG}" \
-  --log_msg "MultiStructRSA cold-start evaluation: ${COLD_TYPE} (${RUN_TAG})" \
-  --is_plot True \
-  --plot_name "${RUN_TAG}_cold" \
+  --exp_name "multistructrsa_${COLD_TYPE}_seed${SEED}" \
+  --res_file_name cold_5seed_reproduction \
+  --log_file_name "${COLD_TYPE}_reproduction_seed${SEED}" \
+  --log_msg "MultiStructRSA ${COLD_TYPE}; seed=${SEED}" \
+  --is_plot False \
   --model_setting full \
   --exclude_modalities morgan ernie \
   --train_setting 4 --val_setting 4 \
   --is_seq_emb False \
   --lr 2e-5 --wd 1e-6 --dropout 0.1 \
-  --patience 20 --warm_up_epochs 10 --delta 1e-4 \
+  --patience "$PATIENCE" --warm_up_epochs "$WARM_UP_EPOCHS" --delta "$DELTA" \
   --d_model 128 --ffn_mult 4 --bdcf_blocks 2 \
   --node_pool mean --token_pool mean \
   --smiles_seq_setting deep --smiles_expert_setting proj \
   --freeze_grnade False \
   --batch_size 1 --num_workers 0 \
-  --device cuda --seed 2 --dataset_seed 2
+  --device cuda --seed "$SEED"
 ```
 
 ## Stratified k-fold cross-validation
 
 This experiment stratifies the complete R-SIM dataset by binding affinity.
-Choose the number of folds and a run tag. Five folds reproduce the main
-evaluation protocol; larger fold counts require proportionally more training.
+The reported evaluation uses five folds, training seed `1`, and dataset seed
+`2`.
 
-### Runner script
+### Reproduction job
 
 ```bash
-bash job_settings/run_stratified_cv.sh 5 run01
+sbatch job_settings/cv/stratified_5fold_seed1.sh
 ```
 
 ### Equivalent command line
 
-Change only `K_FOLD` and `RUN_TAG`.
+On a non-Slurm system, run the equivalent command directly:
 
 ```bash
-K_FOLD=5
-RUN_TAG=run01
-
 python main.py \
   --setting cv \
   --cv_method all \
-  --k_fold "$K_FOLD" \
-  --exp_name "multistructrsa_stratified_${K_FOLD}fold_${RUN_TAG}" \
-  --res_file_name "cv_${RUN_TAG}" \
+  --k_fold 5 \
+  --exp_name multistructrsa_stratified_5fold_seed1 \
+  --res_file_name stratified_5fold_reproduction \
   --save_predictions True \
-  --log_file_name "cv_${RUN_TAG}" \
-  --log_msg "MultiStructRSA stratified ${K_FOLD}-fold CV (${RUN_TAG})" \
-  --is_plot True \
-  --plot_name "${RUN_TAG}_cv" \
+  --log_file_name cv_reproduction_seed1 \
+  --log_msg "MultiStructRSA stratified 5-fold CV; seed=1; dataset_seed=2" \
+  --is_plot False \
   --model_setting full \
   --exclude_modalities morgan ernie \
   --train_setting 4 --val_setting 4 \
@@ -180,21 +207,45 @@ python main.py \
   --device cuda --seed 1 --dataset_seed 2
 ```
 
+## Ablation study
+
+The ablation study repeats the same stratified five-fold split for training
+seeds 1–5. The 20 Slurm jobs are grouped under:
+
+| Directory | `model_setting` | `is_seq_emb` |
+| --- | --- | --- |
+| `job_settings/ablation/full/` | `full` | `False` |
+| `job_settings/ablation/wo_seq/` | `w/o seq` | `True` |
+| `job_settings/ablation/wo_3d_structure/` | `w/o 3D struct` | `True` |
+| `job_settings/ablation/wo_fusion/` | `w/o fusion` | `True` |
+
+Each directory contains `seed_1.sh` through `seed_5.sh`. All jobs use
+`dataset_seed=2` and append to
+`results/table_results/ablation_5seed_reproduction.csv`; run jobs that share
+this file sequentially.
+
+To run an ablation without a shell script, reuse the direct stratified-CV
+command above, set `--seed` to a value from 1–5, set
+`--res_file_name ablation_5seed_reproduction`, and choose the corresponding
+`--model_setting` and `--is_seq_emb` values from the table. Set
+`--save_predictions False` and update the experiment/log labels to identify the
+variant and seed. No model or training hyperparameters should be changed.
+
 ## Outputs
 
-For a run tag such as `run01`, the commands above write:
+The reproduction jobs write:
 
-| Output | Cold start | Stratified CV |
-| --- | --- | --- |
-| Metric summary | `results/table_results/cold_run01.csv` | `results/table_results/cv_run01.csv` |
-| Per-fold predictions | not currently exported | `results/table_results/cv_run01/fold_*.csv` |
-| Log | `results/logs/cold/cold_run01.log` | `results/logs/cv/cv_run01.log` |
-| Loss/correlation plots | `results/plots/run01/cold/` | `results/plots/run01/cv/` |
+| Output | Cold start | Stratified CV | Ablation |
+| --- | --- | --- | --- |
+| Metric summary | `results/table_results/cold_5seed_reproduction.csv` | `results/table_results/stratified_5fold_reproduction.csv` | `results/table_results/ablation_5seed_reproduction.csv` |
+| Per-fold predictions | not exported | `results/table_results/stratified_5fold_reproduction/fold_*.csv` | not exported |
+| Logs | `results/logs/reproduction/cold-*_reproduction_seed*.log` | `results/logs/reproduction/cv_reproduction_seed1.log` | `results/logs/reproduction/ablation-*_reproduction_seed*.log` |
 
 Summary CSV files contain the mean, standard deviation, and per-fold values for
-Pearson correlation, Spearman correlation, RMSE, and R². Reusing the same
-result name appends another summary row, so use a new run tag when outputs
-should remain separate.
+Pearson correlation, Spearman correlation, RMSE, and R². Reusing a result name
+appends another row. Jobs that target the same CSV should be run sequentially,
+and an existing reproduction CSV should be archived or renamed before a fresh
+complete run.
 
 Run `python main.py --help` to inspect the complete CLI. Options not shown as
 user choices above are model or training hyperparameters and should remain at

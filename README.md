@@ -88,8 +88,8 @@ environment on a CUDA-capable workstation.
 | Component | Fixed value |
 | --- | --- |
 | Model | full MultiStructRSA; trainable gRNAde encoder |
-| Active RNA inputs | RiNALMo and gRNAde (`ERNIE-RNA` excluded) |
-| Active molecule inputs | ChemBERTa, SimSon, and Mordred (Morgan excluded) |
+| Active RNA inputs | RiNALMo and gRNAde |
+| Active molecule inputs | ChemBERTa, SimSon, and Mordred |
 | Optimizer | Adam, learning rate `2e-5`, weight decay `1e-6` |
 | Fusion | `d_model=128`, `ffn_mult=4`, 2 blocks, mean node/token pooling |
 | Molecule encoders | deep sequence encoder, projection expert encoder |
@@ -169,8 +169,6 @@ python main.py \
 ## Stratified k-fold cross-validation
 
 This experiment stratifies the complete R-SIM dataset by binding affinity.
-The reported evaluation uses five folds, training seed `1`, and dataset seed
-`2`.
 
 ### Reproduction job
 
@@ -283,3 +281,9 @@ Fold-parallel Slurm runs are also finalized automatically. Each completed
 array task checks whether all expected folds and seeds are present; the last
 task performs the same validated aggregation inside
 `evaluate/perturbation_analysis.py`.
+
+
+## Contact
+
+For any questions regarding MultiStructRSA, please feel free to contact
+Victor at [vicgav97@gmail.com](mailto:vicgav97@gmail.com).

@@ -1,6 +1,6 @@
 # Precomputed RNA structural graphs
 
-`seq_to_g4.pt` is a PyTorch serialization of 294 RNA-sequence-to-graph
+`seq_to_g4.pt` is a PyTorch serialization of RNA-sequence-to-graph
 mappings used by MultiStructRSA. Each value is a single-conformer
 `torch_geometric.data.Data` graph generated from an RNA 3D structure predicted
 with [AlphaFold 3](https://github.com/google-deepmind/alphafold3) and
@@ -66,13 +66,15 @@ The required accompanying documents are:
 - [`LEGALLY_BINDING_TERMS_OF_USE.txt`](LEGALLY_BINDING_TERMS_OF_USE.txt), the
   notice prescribed by Google for redistributed Output.
 
-`seq_to_g4.pt` and all other AlphaFold 3-derived representations are expressly
-excluded from any current or future MIT software license applied to
-MultiStructRSA. No repository software license supersedes or alters Google's
-terms for these representations.
+`seq_to_g4.pt` and all other AlphaFold 3-derived representations remain subject to the applicable AlphaFold 3 terms of use. No rights or permissions beyond those provided by Google's applicable terms are granted by MultiStructRSA.
 
-## Citation
+## Citations
 
 Abramson, J., et al. (2024). Accurate structure prediction of biomolecular
 interactions with AlphaFold 3. *Nature*, 630, 493–500.
 https://doi.org/10.1038/s41586-024-07487-w
+
+Joshi, C. K., et al. (2025). gRNAde: Geometric Deep Learning for 3D RNA
+Inverse Design. *International Conference on Learning Representations
+(ICLR)*.
+https://arxiv.org/abs/2305.14749

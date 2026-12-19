@@ -53,6 +53,31 @@ git lfs install
 git lfs pull
 ```
 
+## Dataset preparation and R-SIM licensing
+
+R-SIM source data, reconstructed aggregates, and derived split CSVs are not
+redistributed with MultiStructRSA. The R-SIM authors requested that modified
+data not be published under their academic-use terms. R-SIM remains subject to
+its original terms and is expressly excluded from any software license applied
+to this repository.
+
+The `datasets/` directory contains the preprocessing pipeline and positional
+index files required to reconstruct the 1,439-row R-SIM dataset and every
+experimental cold-start split. Because R-SIM's redistribution restrictions
+exclude the underlying data, users must independently obtain the six RNA
+subtype datasets. See [`datasets/README.md`](datasets/README.md) for download,
+placement, environment, and reconstruction instructions. No DeepRSMA data
+download or network access is needed during preprocessing.
+
+After placing the six tab-separated source files in `datasets/RSIM/`, run:
+
+```bash
+python datasets/prepare_datasets.py
+```
+
+The R-SIM data and every reconstructed or derived CSV remain under the
+original R-SIM terms and are excluded from the MultiStructRSA software license.
+
 ## Before running an experiment
 
 Run commands from this directory (`Thesis/src`) in the project's Python

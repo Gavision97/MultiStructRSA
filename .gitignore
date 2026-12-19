@@ -16,25 +16,23 @@
 *.npy
 *.parquet.nfs*
 
-# Keep data directories closed by default. The exceptions below are the
-# prepared, non-case-study inputs needed to reproduce the experiments.
+# Keep dataset contents closed by default. Only preparation code,
+# documentation, and the four integer-only positional metadata files may be
+# added; R-SIM sources and every generated CSV remain ignored. Existing tracked
+# data are intentionally not untracked here.
 /datasets/*
-!/datasets/RSIM/
-!/datasets/RSIM/*.csv
-!/datasets/blind_test/
-/datasets/blind_test/*
-!/datasets/blind_test/rna/
-/datasets/blind_test/rna/*
-!/datasets/blind_test/rna/train_val_test_splits/
-!/datasets/blind_test/rna/train_val_test_splits/*.csv
-!/datasets/blind_test/mole/
-/datasets/blind_test/mole/*
-!/datasets/blind_test/mole/train_val_test_splits/
-!/datasets/blind_test/mole/train_val_test_splits/*.csv
-!/datasets/blind_test/rm/
-/datasets/blind_test/rm/*
-!/datasets/blind_test/rm/train_val_test_splits/
-!/datasets/blind_test/rm/train_val_test_splits/*.csv
+!/datasets/README.md
+!/datasets/*.py
+!/datasets/row_order.pkl
+!/datasets/cold_rna_indices.pkl
+!/datasets/cold_mole_indices.pkl
+!/datasets/cold_rm_indices.pkl
+# Development-only reference validators and hash manifests are not part of the
+# public distribution.
+/datasets/development/
+/datasets/expected_output_sha256.txt
+# All independently obtained and generated dataset tables remain local.
+/datasets/**/*.csv
 
 # Canonical precomputed features used by utils/MolRNACDataset.py.
 /embeddings/*

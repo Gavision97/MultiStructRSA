@@ -53,6 +53,15 @@ git lfs install
 git lfs pull
 ```
 
+## Precomputed RNA structural representations
+
+`saved_objects/seq_to_g4.pt` contains precomputed geometric graph
+representations generated from AlphaFold 3-predicted RNA structures with the
+gRNAde featurization procedure. They are provided to facilitate experimental
+reproducibility and remain subject to the AlphaFold 3 Output Terms of Use. See
+[`saved_objects/README.md`](saved_objects/README.md) for the transformations,
+required notices, usage restrictions, and citation information.
+
 ## Dataset preparation and R-SIM licensing
 
 R-SIM source data, reconstructed aggregates, and derived split CSVs are not

@@ -77,3 +77,9 @@ conda-env/
 
 # Historical root-level job scripts are kept locally but are no longer published.
 /job_settings/*.sh
+
+# Excluded structural features and auxiliary files
+/saved_objects/seq_to_g4.pt
+/saved_objects/pubchem_part_tokenizer.json
+/saved_objects/download_grnade_checkpoints.py
+/case_study/
